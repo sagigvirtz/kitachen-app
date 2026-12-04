@@ -1,5 +1,5 @@
 // Offline cache. With internet the app always loads the newest files; without internet it uses the saved copy.
-const VERSION = "kitchen-v6";
+const VERSION = "kitchen-v8";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

@@ -66,7 +66,7 @@ h1{font-family:var(--f-display);font-size:30px;margin:0;line-height:1.1;text-wra
 .rules li{display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.45}
 .rmark{min-width:34px;text-align:center;font-size:12px;font-weight:700;border-radius:999px;padding:1px 6px}
 .rmark.ok{background:var(--teal-soft);color:var(--teal-ink)}.rmark.bad{background:var(--bad-soft);color:var(--bad)}
-.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
+.board{display:grid;grid-template-columns:repeat(var(--nd,5),minmax(0,1fr));gap:12px;align-items:start}
 @media (max-width:1100px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.board{grid-template-columns:minmax(0,1fr)}}
 .board.single{grid-template-columns:minmax(0,560px);justify-content:center}
@@ -117,7 +117,7 @@ textarea{font:inherit;width:100%;min-height:64px;border:1.5px solid var(--herb);
 .notice{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--muted)}
 .toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;font-weight:600;font-size:14px;z-index:80}
 .legend{font-size:13px;color:var(--muted);margin:0}
-.month{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.month{display:grid;grid-template-columns:repeat(var(--nd,5),minmax(0,1fr));gap:8px}
 .mhead{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;padding:0 4px}
 .mcell{font:inherit;text-align:start;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;min-height:120px;min-width:0;cursor:pointer}
 .mcell:hover{border-color:var(--herb)}
@@ -209,6 +209,17 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .smeta{font-size:12px;color:var(--muted);line-height:1.4}
 .sbar{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-top:2px}.sbar i{height:6px;border-radius:2px;background:var(--line)}.sbar i.on{background:var(--herb)}.sbar i.cur{outline:1.5px solid var(--ink);outline-offset:1px}
 .imgprev{max-width:100%;border:1px solid var(--line);border-radius:8px}
+.drawerbg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:60}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(320px,86vw);background:var(--panel);color:var(--ink);z-index:61;box-shadow:0 0 40px rgba(0,0,0,.25);padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;overflow-y:auto;opacity:0;transition:opacity .15s}
+.drawer.open{opacity:1}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 4px 10px;border-bottom:1px solid var(--line);font-family:var(--f-display);font-size:19px}
+.dnav{display:flex;flex-direction:column;gap:2px;padding:6px 0}
+.dnav button{display:flex;gap:12px;align-items:center;width:100%;font:inherit;font-size:16px;font-weight:600;padding:11px 12px;border:0;background:none;color:var(--ink);border-radius:10px;cursor:pointer;text-align:start}
+.dnav button:hover{background:var(--herb-soft)}
+.dnav button[aria-current="true"]{background:var(--herb-soft);color:var(--herb)}
+.dic{width:24px;text-align:center;font-size:18px}
+.dsec{font-size:12px;color:var(--muted);font-weight:700;margin:10px 4px 2px;letter-spacing:.04em}
+.dskins{display:grid;gap:6px}
 #print-area{display:none}
 /* ---- skins ---- */
 :root[data-skin="market"]{--bg:#f6efe2;--panel:#fffaf1;--ink:#2b2a1f;--muted:#6f6852;--line:#e6dcc6;--herb:#3f5d2a;--herb-soft:#e7edd9;--tue:#f1e8d6;--teal-bg:#f6d9c6;--teal-ink:#9a4521;--teal:#c8643a;--teal-soft:rgba(200,100,58,.13);--teal-line:rgba(200,100,58,.35);--f-display:"Rubik","Assistant",Arial,sans-serif;--f-body:"Rubik","Assistant","Arial Hebrew",Arial,sans-serif}
@@ -287,9 +298,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <p class="sub" id="subt"></p>
     </div>
     <div class="controls" id="controls">
+      <button class="skinbtn" id="menubtn" aria-haspopup="dialog" style="font-size:18px;padding:4px 12px">☰</button>
       <div class="views" role="group" id="views"></div>
-      <div class="langsw" id="langsw" role="group" aria-label="שפה"><button data-l="he">עב</button><button data-l="en">EN</button><button data-l="ru">RU</button></div>
-      <button class="skinbtn" id="skinbtn" aria-haspopup="dialog"></button>
+      <button class="skinbtn" id="gear" style="font-size:17px;padding:4px 10px">⚙</button>
       <button class="skinbtn" id="acct" hidden></button><span class="cost" id="syncst"></span>
       <div class="nav">
         <button id="next"></button>
@@ -337,8 +348,8 @@ const UIT = {
   "הוספה": ["Add", "Добавить"], "מחיקה": ["Delete", "Удалить"], "בתפריט": ["On the menu", "В меню"], "הערכה": ["estimate", "оценка"], "מנה": ["Dish", "Блюдо"], "ירק עונתי": ["Seasonal produce", "Сезонные овощи"], "תמונה": ["Image", "Картинка"], "וואטסאפ": ["WhatsApp", "WhatsApp"], "תקציב": ["Budget", "Бюджет"], "ספק": ["Supplier", "Поставщик"], "חושב אוטומטית": ["calculated automatically", "рассчитано автоматически"]
 };
 const L = s => lang === "he" ? s : (UIT[s] ? UIT[s][lang === "en" ? 0 : 1] : s);
-const DAYN = { he: ["ראשון", "שני", "שלישי", "רביעי", "חמישי"], en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], ru: ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг"] };
-const DAYS_SH = { he: ["א׳", "ב׳", "ג׳", "ד׳", "ה׳"], en: ["Sun", "Mon", "Tue", "Wed", "Thu"], ru: ["Вс", "Пн", "Вт", "Ср", "Чт"] };
+const DAYN = { he: ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"], en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], ru: ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"] };
+const DAYS_SH = { he: ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"], en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], ru: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"] };
 const MON = { he: ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"], en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], ru: ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"] };
 const dayName = dow => DAYN[lang][dow];
 
@@ -582,17 +593,37 @@ const TREE0 = {
   "כרובית קלויה עם טחינה": [["כרובית", 15, "קג"], ["טחינה גולמית", 2, "קג"], ["לימון", 1, "קג"], ["שמן זית", 0.5, "ליטר"]],
   "מרק עדשים כתומות": [["עדשים", 5, "קג"], ["גזר", 3, "קג"], ["בצל", 2, "קג"], ["תבלינים מעורבים", 0.1, "קג"]]
 };
-const EST = { veg: 190, crudite: 200, lettuce: 240, legume: 190, hot1: 380, hot2: 380, cold1: 230, cold2: 230, other1: 120, other2: 150 };
-const DUP_F = ["hot1", "hot2", "cold1", "cold2", "other1", "other2"];
-const COST_F = ["veg", "crudite", "lettuce", "legume", "hot1", "hot2", "cold1", "cold2", "other1", "other2"];
-const DISH_FIELDS = ["veg", "lettuce", "legume", "hot1", "hot2", "cold1", "cold2", "other1", "other2", "swp", "swv", "swc"];
-const SECTIONS = [
-  ["סלטים", [["veg", "סלט ירקות"], ["crudite", "קרודיטה"], ["lettuce", "סלט חסה"], ["legume", "סלט קטניה"]]],
-  ["ספיישלים", [["hot1", "חם 1"], ["hot2", "חם 2"], ["cold1", "קר 1"], ["cold2", "קר 2"]]],
-  ["אחר", [["other1", "אחר / מרק"], ["other2", "אחר"]]],
-  ["כריכים", [["swp", "חלבון"], ["swv", "טבעוני"], ["swc", "גבינה"]]]
-];
-const SUPS = ["ספק ירקות הגליל", "מאפיית הכרמל", "מוצרי חלב הנגב", "ספק כללי"];
+// ---------- configurable stations, days, suppliers (Settings ⚙) ----------
+const ST = (f, he, sec, pool, est, o) => Object.assign({ f, he, sec, on: true, cost: true, dup: false, sw: false, pool, est }, o || {});
+const CFG0 = {
+  st: [ST("veg", "סלט ירקות", "סלטים", "veg", 190), ST("crudite", "קרודיטה", "סלטים", "", 200), ST("lettuce", "סלט חסה", "סלטים", "lettuce", 240), ST("legume", "סלט קטניה", "סלטים", "legume", 190),
+    ST("hot1", "חם 1", "ספיישלים", "hot", 380, { dup: true }), ST("hot2", "חם 2", "ספיישלים", "hot", 380, { dup: true }), ST("cold1", "קר 1", "ספיישלים", "cold", 230, { dup: true }), ST("cold2", "קר 2", "ספיישלים", "cold", 230, { dup: true }),
+    ST("other1", "אחר / מרק", "אחר", "other", 120, { dup: true }), ST("other2", "אחר", "אחר", "other", 150, { dup: true }),
+    ST("swp", "חלבון", "כריכים", "swp", 0, { cost: false, sw: true }), ST("swv", "טבעוני", "כריכים", "swv", 0, { cost: false, sw: true }), ST("swc", "גבינה", "כריכים", "swc", 0, { cost: false, sw: true })],
+  days: [{ on: true, sw: false }, { on: true, sw: false }, { on: true, sw: true }, { on: true, sw: false }, { on: true, sw: false }, { on: false, sw: false }, { on: false, sw: false }],
+  sups: ["ספק ירקות הגליל", "מאפיית הכרמל", "מוצרי חלב הנגב", "ספק כללי"],
+  secTr: {}, rules: { tuna: true }, bankHide: []
+};
+let CFG = JSON.parse(JSON.stringify(CFG0));
+let EST = {}, DUP_F = [], COST_F = [], DISH_FIELDS = [], SECTIONS = [], SEC_LAB = {}, SUPS = [], SWSET = new Set();
+const BCATS0 = BCATS.slice(), UIT0 = JSON.parse(JSON.stringify(UIT));
+function applyCfg() {
+  const on = CFG.st.filter(s => s.on);
+  EST = Object.fromEntries(CFG.st.map(s => [s.f, +s.est || 0]));
+  COST_F = on.filter(s => s.cost).map(s => s.f); DUP_F = on.filter(s => s.dup).map(s => s.f);
+  DISH_FIELDS = on.filter(s => s.f !== "crudite").map(s => s.f); SWSET = new Set(on.filter(s => s.sw).map(s => s.f));
+  SEC_LAB = Object.fromEntries(CFG.st.map(s => [s.f, s.he]));
+  Object.keys(POOLF).forEach(k => delete POOLF[k]); CFG.st.forEach(s => { if (s.pool) POOLF[s.f] = s.pool; });
+  const secs = []; on.forEach(s => { let g = secs.find(z => z[0] === s.sec); if (!g) { g = [s.sec, []]; secs.push(g); } g[1].push([s.f, s.he]); }); SECTIONS = secs;
+  Object.keys(UIT).forEach(k => delete UIT[k]); Object.assign(UIT, JSON.parse(JSON.stringify(UIT0)));
+  CFG.st.forEach(s => { if (s.en || s.ru) UIT[s.he] = [s.en || s.he, s.ru || s.en || s.he]; });
+  Object.entries(CFG.secTr || {}).forEach(([he, t]) => { if (t.en || t.ru) UIT[he] = [t.en || he, t.ru || t.en || he]; });
+  BCATS.length = 0; BCATS0.forEach(b => BCATS.push(b));
+  CFG.st.forEach(s => { if (s.pool === s.f && !BCATS.some(b => b[0] === s.f)) BCATS.push([s.f, s.he, s.en || s.he, s.ru || s.en || s.he]); });
+  SUPS = CFG.sups.slice();
+}
+const WD = () => CFG.days.map((d, i) => d.on ? i : -1).filter(i => i >= 0);
+applyCfg();
 
 // ---------- state ----------
 const S = { name: "מסעדת השקד", diners: 300, cap: 2300 };
@@ -602,10 +633,10 @@ const isoOf = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.g
 function buildDays() {
   const now = new Date(); const base = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
   const out = [];
-  for (let w = 0; w < 4; w++) for (let dow = 0; dow < 5; dow++) {
-    const d = new Date(base); d.setDate(base.getDate() + w * 7 + dow); const i = w * 5 + dow;
+  for (let w = 0; w < 4; w++) for (const dow of WD()) {
+    const d = new Date(base); d.setDate(base.getDate() + w * 7 + dow); const i = w * 7 + dow;
     const B = BANK0, pk = (a, k) => a[(i + k) % a.length];
-    const x = { id: isoOf(d), date: isoOf(d), dow, tuesday: dow === 2, diners: S.diners };
+    const x = { id: isoOf(d), date: isoOf(d), dow, tuesday: !!CFG.days[dow].sw, diners: S.diners };
     if (!x.tuesday) {
       x.veg = pk(B.veg, 0); x.crudite = CRUD; x.lettuce = pk(B.lettuce, 1); x.legume = pk(B.legume, 2);
       x.hot1 = B.hot[(i * 2) % B.hot.length]; x.hot2 = B.hot[(i * 2 + 5) % B.hot.length];
@@ -617,26 +648,35 @@ function buildDays() {
   }
   return out;
 }
-let days = buildDays(), TREE = JSON.parse(JSON.stringify(TREE0)), BANKX = {}, WASTE = {}, DOCS = {}, TAUTO = {}, BUDGET = { months: {}, actual: {} };
+let ALLD = buildDays(), days = [], TREE = JSON.parse(JSON.stringify(TREE0)), BANKX = {}, WASTE = {}, DOCS = {}, TAUTO = {}, BUDGET = { months: {}, actual: {} };
 const SUPDEF = { "ירקות ופירות": "ספק ירקות הגליל", "עלים ועשבי תיבול": "ספק ירקות הגליל", "מוצרי חלב": "מוצרי חלב הנגב", "ביצים": "מוצרי חלב הנגב", "מאפים ובצקים": "מאפיית הכרמל" };
 const supOf = i => (ITEMS[i] && ITEMS[i].s) || SUPDEF[(ITEMS[i] || {}).c] || "ספק כללי";
-function snapshot() { return { days, tree: TREE, bankx: BANKX, waste: WASTE, docs: DOCS, tauto: TAUTO, budget: BUDGET, sups: Object.fromEntries(Object.values(ITEMS).filter(i => i.s).map(i => [i.n, i.s])), items: Object.values(ITEMS).filter(i => i.x), prices: Object.fromEntries(Object.values(ITEMS).map(i => [i.n, i.p])), s: S }; }
+function refreshDays() {
+  const wd = WD(), wks = [...new Set(ALLD.map(x => weekStart(x.date)))];
+  wks.forEach(w => { const [y, m, d] = w.split("-").map(Number); wd.forEach(dow => { const iso = isoOf(new Date(y, m - 1, d + dow)); if (!ALLD.some(x => x.date === iso)) ALLD.push({ id: iso, date: iso, dow, tuesday: false, diners: S.diners }); }); });
+  ALLD.forEach(x => { x.tuesday = !!(CFG.days[x.dow] && CFG.days[x.dow].sw); });
+  days = ALLD.filter(x => wd.includes(x.dow)).sort((a, b) => a.date < b.date ? -1 : 1);
+}
+function snapshot() { return { days: ALLD, cfg: CFG, tree: TREE, bankx: BANKX, waste: WASTE, docs: DOCS, tauto: TAUTO, budget: BUDGET, sups: Object.fromEntries(Object.values(ITEMS).filter(i => i.s).map(i => [i.n, i.s])), items: Object.values(ITEMS).filter(i => i.x), prices: Object.fromEntries(Object.values(ITEMS).map(i => [i.n, i.p])), s: S }; }
 function applySnap(s) {
   if (!s) return;
-  if (Array.isArray(s.days) && s.days.length) days = s.days;
+  if (s.cfg) { CFG = Object.assign(JSON.parse(JSON.stringify(CFG0)), s.cfg); applyCfg(); }
+  if (Array.isArray(s.days) && s.days.length) ALLD = s.days;
   if (s.tree) TREE = s.tree; if (s.bankx) BANKX = s.bankx; if (s.waste) WASTE = s.waste; if (s.docs) DOCS = s.docs; if (s.tauto) TAUTO = s.tauto; if (s.budget) BUDGET = Object.assign({ months: {}, actual: {} }, s.budget);
   if (Array.isArray(s.items)) s.items.forEach(i => { if (i && i.n && !ITEMS[i.n]) ITEMS[i.n] = i; });
   if (s.sups) Object.entries(s.sups).forEach(([n, v]) => { if (ITEMS[n]) ITEMS[n].s = v; });
   if (s.prices) Object.entries(s.prices).forEach(([n, p]) => { if (ITEMS[n]) ITEMS[n].p = p; });
   if (s.s) Object.assign(S, s.s);
+  refreshDays();
 }
 const S0 = JSON.parse(JSON.stringify(S));
-function resetState() { days = buildDays(); TREE = JSON.parse(JSON.stringify(TREE0)); BANKX = {}; WASTE = {}; DOCS = {}; TAUTO = {}; BUDGET = { months: {}, actual: {} }; resetItems(); Object.assign(S, JSON.parse(JSON.stringify(S0))); }
+function resetState() { CFG = JSON.parse(JSON.stringify(CFG0)); applyCfg(); ALLD = buildDays(); TREE = JSON.parse(JSON.stringify(TREE0)); BANKX = {}; WASTE = {}; DOCS = {}; TAUTO = {}; BUDGET = { months: {}, actual: {} }; resetItems(); Object.assign(S, JSON.parse(JSON.stringify(S0))); refreshDays(); }
 const curKey = () => (typeof CLOUD !== "undefined" && CLOUD.kid) ? KEY + ":" + CLOUD.kid : KEY;
 function localCache() { try { localStorage.setItem(curKey(), JSON.stringify(snapshot())); } catch (e) {} }
 function save() { localCache(); if (typeof CLOUD !== "undefined" && CLOUD.kid) cloudSchedule(); }
 try { applySnap(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) {}
-const bankOf = c => [...(BANK0[c] || []), ...(BANKX[c] || [])];
+refreshDays();
+const bankOf = c => [...(BANK0[c] || []), ...(BANKX[c] || [])].filter(t => !CFG.bankHide.includes(t));
 
 // ---------- automatic product tree: ingredients named in the dish, typical quantities for 300 ----------
 const QD = { "ירקות ופירות": 6, "עלים ועשבי תיבול": 4, "מוצרי חלב": 3, "קפואים": 2, "מאפים ובצקים": 3, "יבשים ושימורים": 3 };
@@ -679,7 +719,7 @@ function analyze() {
   days.forEach(x => { flags[x.id] = []; (byMonth[x.date.slice(0, 7)] = byMonth[x.date.slice(0, 7)] || []).push(x); });
   Object.values(byMonth).forEach(list => { const seen = {}; list.forEach(x => DUP_F.forEach(f => { const t = (x[f] || "").trim(); if (t) (seen[t] = seen[t] || []).push(x.id + "|" + f); }));
     Object.values(seen).forEach(ids => { if (ids.length > 1) ids.forEach(k => { dupCells.add(k); const id = k.split("|")[0]; if (!flags[id].some(z => z.k === "dup")) flags[id].push({ k: "dup", lvl: "warn", txt: L("מנה שחוזרת בחודש") }); }); }); });
-  const tuna = {}; days.forEach(x => { if ((x.swp || "").includes("טונה")) { const w = weekStart(x.date); (tuna[w] = tuna[w] || []).push(x.id); } });
+  const tuna = {}; if (CFG.rules.tuna) days.forEach(x => { if ((x.swp || "").includes("טונה")) { const w = weekStart(x.date); (tuna[w] = tuna[w] || []).push(x.id); } });
   Object.values(tuna).forEach(ids => { if (ids.length > 1) ids.forEach(id => flags[id].push({ k: "tuna", lvl: "warn", txt: L("טונה פעמיים בשבוע") })); });
   days.forEach(x => { const c = dayCost(x); if (c != null && c > S.cap) flags[x.id].push({ k: "cost", lvl: "bad", txt: L("מעל התקרה") }); });
   return { flags, dupCells };
@@ -688,7 +728,7 @@ function analyze() {
 function addWeek() {
   const ws = weeks(), src = days.filter(x => weekStart(x.date) === ws[Math.max(0, ws.length - 4)]), last = ws[ws.length - 1];
   const [y, m, d] = last.split("-").map(Number);
-  src.forEach(x => { const t = new Date(y, m - 1, d + 7 + x.dow); const iso = isoOf(t); const n = JSON.parse(JSON.stringify(x)); n.id = iso; n.date = iso; days.push(n); });
+  src.forEach(x => { const t = new Date(y, m - 1, d + 7 + x.dow); const iso = isoOf(t); const n = JSON.parse(JSON.stringify(x)); n.id = iso; n.date = iso; if (!ALLD.some(z => z.date === iso)) ALLD.push(n); }); refreshDays();
 }
 
 // ---------- navigation state ----------
@@ -703,7 +743,8 @@ function openSheet(id, k) { printDay = id; printKind = k; editing = null; render
 function backToBoard() { printDay = null; editing = null; if (!BOARDV.includes(view)) view = lastBoard; render(); }
 
 // ---------- header ----------
-const VIEW_BTNS = [["day", "יום"], ["week", "שבוע"], ["month", "חודש"], ["bank", "בנק מנות"], ["catalog", "קטלוג מוצרים"], ["wreport", "דוח פחת"], ["season", "ירק עונתי"], ["feedback", "משוב"], ["settings", "הגדרות"]];
+const VIEW_BTNS = [["day", "יום"], ["week", "שבוע"], ["month", "חודש"]];
+const MORE_VIEWS = [["bank", "📖", "בנק מנות"], ["catalog", "🛒", "קטלוג מוצרים"], ["wreport", "🗑", "דוח פחת"], ["season", "🥕", "ירק עונתי"], ["feedback", "💬", "משוב"], ["settings", "⚙", "הגדרות"]];
 const SKINS = [["base", "גינה", "Garden", "Сад", "ירוק ושמנת – הלוח המקורי", ["#f2f4f0", "#2f6b4f", "#2bb3aa"]], ["fc", "FC Lens", "FC Lens", "FC Lens", "נקי, צפוף, מספרים בגופן מונו", ["#eef2f0", "#1e6b47", "#ffffff"]], ["market", "שוק", "Market", "Рынок", "חם ומעוגל", ["#f6efe2", "#3f5d2a", "#c8643a"]], ["bistro", "ביסטרו", "Bistro", "Бистро", "תפריט מודפס", ["#faf8f4", "#161412", "#7a1f2b"]], ["clean", "נקי", "Clean", "Чистый", "שטוח וחד", ["#ffffff", "#2457c5", "#e3e6eb"]]];
 function chrome() {
   const h = document.documentElement; h.lang = lang; h.dir = lang === "he" ? "rtl" : "ltr"; h.dataset.skin = skin;
@@ -713,10 +754,11 @@ function chrome() {
   $("subt").textContent = nm(S.name) + " · " + S.diners + " " + tx("סועדים · מסעדה בדויה, נתוני דוגמה · לחיצה על מנה פותחת עריכה", "diners · fictional restaurant, sample data · tap a dish to edit", "гостей · вымышленный ресторан, примерные данные · нажмите на блюдо, чтобы изменить");
   $("views").setAttribute("aria-label", tx("תצוגה", "View", "Вид"));
   $("views").innerHTML = VIEW_BTNS.map(([k, n]) => `<button data-v="${k}" aria-pressed="${!printDay && view === k}">${esc(L(n))}</button>`).join("");
-  $("skinbtn").textContent = L("עיצוב");
+  $("menubtn").title = tx("תפריט", "Menu", "Меню"); $("menubtn").setAttribute("aria-label", tx("תפריט", "Menu", "Меню"));
   $("next").textContent = (lang === "he" ? "‹ " : "") + L("הבא") + (lang === "he" ? "" : " ›");
   $("prev").textContent = (lang === "he" ? "" : "‹ ") + L("הקודם") + (lang === "he" ? " ›" : "");
   document.querySelectorAll("#langsw button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === lang)));
+  $("gear").title = L("הגדרות"); $("gear").setAttribute("aria-label", L("הגדרות")); $("gear").setAttribute("aria-pressed", String(!printDay && view === "settings"));
   paintAcct();
   $("legend").textContent = tx("בדיקות אוטומטיות: ספיישל שחוזר באותו חודש (מסגרת כתומה), טונה יותר מפעם בשבוע, ועלות יום מעל התקרה. העלות לפי עץ המוצר של כל מנה ל-" + S.diners + " סועדים; מנה בלי עץ מוצר מחושבת לפי הערכה.", "Automatic checks: a special repeated in the same month (orange outline), tuna more than once a week, and a day's cost over the cap. Costs come from each dish's product tree for " + S.diners + " diners; a dish without a tree uses an estimate.", "Автопроверки: блюдо дня повторяется в месяце (оранжевая рамка), тунец чаще раза в неделю и себестоимость дня выше лимита. Себестоимость считается по техкарте каждого блюда на " + S.diners + " гостей; без техкарты – по оценке.");
 }
@@ -740,7 +782,7 @@ function render() {
   weekIdx = Math.max(0, Math.min(weekIdx, ws.length - 1));
   const list = isDay ? [days[dayIdx]] : days.filter(x => weekStart(x.date) === ws[weekIdx]);
   monthIdx = Math.max(0, months().indexOf(list[0].date.slice(0, 7)));
-  board.className = "board" + (isDay ? " single" : "");
+  board.className = "board" + (isDay ? " single" : ""); board.style.setProperty("--nd", Math.max(1, list.length));
   if (isDay) { $("prev").disabled = dayIdx === 0; $("next").disabled = false; $("weeklabel").textContent = dayName(list[0].dow) + " " + short(list[0].date); }
   else { $("prev").disabled = weekIdx === 0; $("next").disabled = false; $("weeklabel").textContent = L("שבוע") + " " + short(list[0].date) + " – " + short(list[list.length - 1].date); }
   // summary
@@ -775,8 +817,8 @@ function dayCard(x, flags, dupCells) {
     + `<button class="printbtn imgbtn" data-a="img" data-id="${x.id}">🖼 ${L("תמונה")}</button><a class="printbtn wabtn" href="${waLink(menuText(x))}" target="_blank" rel="noopener" title="${esc(tx("שליחת התפריט בוואטסאפ", "Send the menu on WhatsApp", "Отправить меню в WhatsApp"))}" aria-label="${esc(L("וואטסאפ"))}">${WAICON}</a>`
     + `</div></div>`;
   const fl = `<div class="flags">${flags[x.id].map(f => { const click = f.k === "cost" || f.k === "dup"; return click ? `<button class="pill ${f.lvl} pbtn" data-a="flag" data-id="${x.id}" data-k="${f.k}">${esc(f.txt)} ›</button>` : `<span class="pill ${f.lvl}">${esc(f.txt)}</span>`; }).join("")}</div>`;
-  const secs = SECTIONS.map(([title, rows]) => {
-    if (x.tuesday && title !== "כריכים") return "";
+  const secs = SECTIONS.map(([title, rows0]) => {
+    const rows = x.tuesday ? rows0.filter(([f]) => SWSET.has(f)) : rows0; if (!rows.length) return "";
     return `<div class="sect"><h3>${esc(L(title))}</h3>` + rows.map(([f, lab]) => {
       const labEl = (!x.tuesday && COST_F.includes(f)) ? `<button class="lab labbtn" data-a="tree" data-id="${x.id}" data-f="${f}" title="${esc(L("עץ מוצר"))}">${esc(L(lab))}</button>` : `<div class="lab">${esc(L(lab))}</div>`;
       if (editing && editing.id === x.id && editing.f === f) {
@@ -807,16 +849,16 @@ function renderMonth(flags) {
   if (budgetOpen) $("summary").insertAdjacentHTML("afterend", budgetHTML(list, "month"));
   $("issues").innerHTML = "";
   const byWeek = {}; list.forEach(x => { const w = weekStart(x.date); (byWeek[w] = byWeek[w] || {})[x.dow] = x; });
-  let g = DAYN[lang].map(n => `<div class="mhead">${esc(n)}</div>`).join("");
-  Object.keys(byWeek).sort().forEach(w => { for (let i = 0; i < 5; i++) { const x = byWeek[w][i];
+  let g = WD().map(i => `<div class="mhead">${esc(DAYN[lang][i])}</div>`).join("");
+  Object.keys(byWeek).sort().forEach(w => { for (const i of WD()) { const x = byWeek[w][i];
     if (!x) { g += `<div class="mcell blank"></div>`; continue; }
-    const c = dayCost(x); const lines = x.tuesday ? [[L("חלבון"), x.swp], [L("טבעוני"), x.swv]] : [[L("חם 1"), x.hot1], [L("חם 2"), x.hot2], [L("קר 1"), x.cold1], [L("קר 2"), x.cold2]];
+    const c = dayCost(x); const lines = (x.tuesday ? [...SWSET] : (DUP_F.length ? DUP_F : COST_F).slice(0, 4)).map(f => [L(SEC_LAB[f]), x[f]]);
     const fl = flags[x.id];
     g += `<button class="mcell${x.tuesday ? " tue" : ""}" data-a="openweek" data-id="${x.id}"><div class="mtop"><span class="mdate">${short(x.date)}</span><span class="cost${c > S.cap ? " over" : ""}">${x.tuesday ? L("כריכים") : nis(c)}</span></div>`
       + lines.filter(l => l[1]).map(([l, t]) => `<div class="mline"><b>${esc(l)}: </b>${esc(nm(t).split(" – ")[0].split(",")[0])}</div>`).join("")
       + (fl.length ? `<div class="mflag${fl.some(z => z.lvl === "bad") ? " bad" : ""}">${esc(fl.map(z => z.txt).join(" · "))}</div>` : "") + `</button>`;
   } });
-  $("board").className = "board plain"; $("board").innerHTML = `<div class="month">${g}</div>`;
+  $("board").className = "board plain"; $("board").innerHTML = `<div class="month" style="--nd:${WD().length}">${g}</div>`;
 }
 
 // ---------- sheets (one day) ----------
@@ -892,7 +934,6 @@ function sheetHTML() {
   }
   return "";
 }
-const SEC_LAB = { veg: "סלט ירקות", crudite: "קרודיטה", lettuce: "סלט חסה", legume: "סלט קטניה", hot1: "חם 1", hot2: "חם 2", cold1: "קר 1", cold2: "קר 2", other1: "אחר / מרק", other2: "אחר" };
 function wasteVal(x, f) { const w = (WASTE[x.id] || {})[f] || {}; if (!(w.p > 0)) return null; return dishCost(x, f).v * Math.min(1, (w.l || 0) / w.p); }
 
 // ---------- waste report ----------
@@ -917,7 +958,7 @@ function bankHTML() {
   const used = new Set(days.flatMap(x => DISH_FIELDS.map(f => (x[f] || "").trim())).filter(Boolean));
   const term = bankQ.trim();
   const tabs = BCATS.map(([c, he, en, ru]) => `<button class="btab" role="tab" data-a="bcat" data-c="${c}" aria-selected="${!term && bankCat === c}">${esc(tx(he, en, ru))} <span class="cnt">${bankOf(c).length}</span></button>`).join("");
-  const row = (t, c) => `<div class="brow${used.has(t) ? " used" : ""}"><button class="btxt" data-a="btree" data-t="${esc(t)}">${esc(nm(t))}</button><div class="bmeta">${TREE[t] ? `<span class="mini on">${L("עץ מוצר")}</span>` : ""}${used.has(t) ? `<span class="mini">${L("בתפריט")}</span>` : ""}</div></div>`;
+  const row = (t, c) => `<div class="brow${used.has(t) ? " used" : ""}"><button class="btxt" data-a="btree" data-t="${esc(t)}">${esc(nm(t))}</button><div class="bmeta">${TREE[t] ? `<span class="mini on">${L("עץ מוצר")}</span>` : ""}${used.has(t) ? `<span class="mini">${L("בתפריט")}</span>` : ""}${canEdit() ? `<button class="xbtn" data-a="bdel" data-t="${esc(t)}" data-c="${c}" aria-label="${esc(L("מחיקה"))}">✕</button>` : ""}</div></div>`;
   let body = "";
   if (term) { BCATS.forEach(([c, he, en, ru]) => { const hits = bankOf(c).filter(t => t.includes(term) || nm(t).toLowerCase().includes(term.toLowerCase())); if (hits.length) body += `<h3>${esc(tx(he, en, ru))} · ${hits.length}</h3><div class="blist">${hits.map(t => row(t, c)).join("")}</div>`; }); if (!body) body = `<div class="notice">${tx("לא נמצאו מנות", "No dishes found", "Блюда не найдены")}</div>`; }
   else body = `<div class="blist">${bankOf(bankCat).map(t => row(t, bankCat)).join("")}</div><div class="addrow"><input id="bank-add" placeholder="${esc(tx("הוספת מנה חדשה לקטגוריה", "Add a new dish to this category", "Добавить новое блюдо в категорию"))}"><button class="btn primary" data-a="bankadd">${L("הוספה")}</button></div>`;
@@ -934,14 +975,126 @@ function catalogHTML() {
   return `<article class="sheet">${backBar()}<h2>${L("קטלוג מוצרים")}</h2><div class="when">${Object.keys(ITEMS).length} ${tx("מוצרים · מחירים לפני מע\"מ", "products · prices before VAT", "продуктов · цены без НДС")}</div><input id="catq" type="search" class="bsearch" placeholder="${esc(tx("חיפוש רכיב", "Search an ingredient", "Поиск продукта"))}" value="${esc(catQ)}">${b}<div class="addrow"><input id="cat-n" placeholder="${esc(tx("רכיב חדש", "New ingredient", "Новый продукт"))}"><input id="cat-p" inputmode="decimal" placeholder="₪" style="flex:0 1 90px"><select id="cat-u">${["קג", "ליטר", "יח", "אגד", "קופסה"].map(u => `<option value="${u}">${esc(nm(u))}</option>`).join("")}</select><select id="cat-c">${[...new Set(Object.values(ITEMS).map(i => i.c))].map(c => `<option value="${esc(c)}">${esc(nm(c))}</option>`).join("")}</select><button class="btn primary" data-a="catadd">+ ${L("הוספה")}</button></div><p class="sheetnote">${tx("שינוי מחיר כאן מעדכן את כל עצי המוצר, העלויות וההזמנות בלוח.", "A price change here updates every product tree, cost and order on the board.", "Изменение цены здесь обновляет все техкарты, себестоимость и заказы.")}</p></article>`;
 }
 
-// ---------- settings ----------
+// ---------- settings ⚙ ----------
+let setTab = "general";
 function settingsHTML() {
-  return `<article class="sheet" style="max-width:640px">${backBar()}<h2>${L("הגדרות")}</h2>
-    <div class="fq"><label>${tx("שם המטבח", "Kitchen name", "Название кухни")}</label><input class="tinp w" id="s-name" value="${esc(S.name)}"></div>
-    <div class="fq"><label>${tx("מספר סועדים ברירת מחדל", "Default number of diners", "Количество гостей по умолчанию")}</label><input class="tinp" id="s-diners" inputmode="numeric" value="${S.diners}"></div>
-    <div class="fq"><label>${tx("תקרת עלות יומית (₪)", "Daily cost cap (₪)", "Дневной лимит (₪)")}</label><input class="tinp" id="s-cap" inputmode="numeric" value="${S.cap}"></div>
-    <div class="sheetbar" style="justify-content:flex-start"><button class="btn del" data-a="reset">${tx("איפוס לנתוני הדוגמה", "Reset to sample data", "Сбросить к примерным данным")}</button></div>
-    <p class="sheetnote">${tx("השינויים נשמרים במכשיר הזה בלבד. סנכרון בין מכשירים וסניפים יגיע עם מסד הנתונים.", "Changes are saved on this device only. Sync between devices and branches comes with the database.", "Изменения сохраняются только на этом устройстве. Синхронизация между устройствами и филиалами появится с базой данных.")}</p></article>`;
+  const ro = !canEdit();
+  const tabs = [["general", tx("כללי", "General", "Общие")], ["stations", tx("עמדות ומנות", "Stations", "Позиции")], ["days", tx("ימי פעילות", "Working days", "Рабочие дни")], ["sups", tx("ספקים", "Suppliers", "Поставщики")], ["rules", tx("בדיקות", "Checks", "Проверки")], ["backup", tx("גיבוי", "Backup", "Резервная копия")]]
+    .map(([k, n]) => `<button class="btab" data-a="settab" data-t="${k}" aria-selected="${setTab === k}">${n}</button>`).join("");
+  const cb = (attrs, on, label) => `<input type="checkbox" ${attrs}${on ? " checked" : ""}${ro ? " disabled" : ""} aria-label="${esc(label)}">`;
+  let body = "";
+  if (setTab === "general") {
+    body = `<div class="fq"><label for="s-name">${tx("שם המטבח / העסק", "Kitchen / business name", "Название кухни / заведения")}</label><input class="tinp w" id="s-name" value="${esc(S.name)}"></div>
+      <div class="fq"><label for="s-diners">${tx("מספר סועדים ברירת מחדל", "Default number of diners", "Количество гостей по умолчанию")}</label><input class="tinp" id="s-diners" inputmode="numeric" value="${S.diners}"></div>
+      <div class="fq"><label for="s-cap">${tx("תקרת עלות יומית (₪)", "Daily cost cap (₪)", "Дневной лимит себестоимости (₪)")}</label><input class="tinp" id="s-cap" inputmode="numeric" value="${S.cap}"></div>
+      <p class="sheetnote" style="text-align:start">${tx("שפה ועיצוב נבחרים בכפתורים שבראש המסך, ונשמרים לכל משתמש בנפרד.", "Language and design are chosen with the buttons at the top, and saved per user.", "Язык и дизайн выбираются кнопками вверху и сохраняются для каждого пользователя.")}</p>
+      <div class="sheetbar" style="justify-content:flex-start"><button class="btn del" data-a="reset">${tx("איפוס לנתוני הדוגמה", "Reset to sample data", "Сбросить к примерным данным")}</button></div>`;
+  }
+  if (setTab === "stations") {
+    const secs = [...new Set(CFG.st.map(s => s.sec))];
+    const rows = secs.map(sec => {
+      const t = (CFG.secTr || {})[sec] || {};
+      const head = `<tr class="dish"><td colspan="10"><input class="tinp w" style="max-width:220px;font-weight:700" data-secname="${esc(sec)}" value="${esc(sec)}" aria-label="${esc(tx("שם הקבוצה", "Group name", "Название группы"))}"${ro ? " disabled" : ""}> <input class="tinp" style="width:13ch" dir="ltr" data-sectr="${esc(sec)}" data-l="en" value="${esc(t.en || "")}" placeholder="EN"${ro ? " disabled" : ""}> <input class="tinp" style="width:13ch" dir="ltr" data-sectr="${esc(sec)}" data-l="ru" value="${esc(t.ru || "")}" placeholder="RU"${ro ? " disabled" : ""}></td></tr>`;
+      return head + CFG.st.map((s, ix) => s.sec !== sec ? "" : `<tr${s.on ? "" : ' style="opacity:.55"'}>
+        <td>${cb(`data-st="${ix}" data-k="on"`, s.on, tx("פעיל", "Active", "Активна"))}</td>
+        <td><input class="tinp w" style="min-width:12ch" data-st="${ix}" data-k="he" value="${esc(s.he)}"${ro ? " disabled" : ""}></td>
+        <td><input class="tinp" style="width:11ch" dir="ltr" data-st="${ix}" data-k="en" value="${esc(s.en || "")}" placeholder="EN"${ro ? " disabled" : ""}></td>
+        <td><input class="tinp" style="width:11ch" dir="ltr" data-st="${ix}" data-k="ru" value="${esc(s.ru || "")}" placeholder="RU"${ro ? " disabled" : ""}></td>
+        <td><input class="tinp" style="width:12ch;direction:inherit" list="seclist" data-st="${ix}" data-k="sec" value="${esc(s.sec)}"${ro ? " disabled" : ""}></td>
+        <td>${cb(`data-st="${ix}" data-k="cost"`, s.cost, tx("בחישוב העלות", "In the cost", "В себестоимости"))}</td>
+        <td>${cb(`data-st="${ix}" data-k="dup"`, s.dup, tx("בדיקת חזרה", "Repeat check", "Проверка повторов"))}</td>
+        <td>${cb(`data-st="${ix}" data-k="sw"`, s.sw, tx("מופיע ביום כריכים", "Shown on sandwich days", "В дни сэндвичей"))}</td>
+        <td><input class="tinp" style="width:7ch" inputmode="numeric" data-st="${ix}" data-k="est" value="${s.est || ""}"${ro ? " disabled" : ""}></td>
+        <td style="white-space:nowrap">${ro ? "" : `<button class="xbtn" data-a="stmove" data-ix="${ix}" data-d="-1" aria-label="${esc(tx("למעלה", "Up", "Вверх"))}">▲</button><button class="xbtn" data-a="stmove" data-ix="${ix}" data-d="1" aria-label="${esc(tx("למטה", "Down", "Вниз"))}">▼</button>${/^x_/.test(s.f) ? `<button class="xbtn" data-a="stdel" data-ix="${ix}" aria-label="${esc(L("מחיקה"))}">✕</button>` : ""}`}</td></tr>`).join("");
+    }).join("");
+    body = `<p class="sheetnote" style="text-align:start">${tx("כל שורה היא עמדה בכרטיס היום. משנים שם (למשל 'חם 1' ל'קבב יומי'), מוסיפים תרגום, מעבירים בין קבוצות או מכבים עמדה שלא צריך. עמדה כבויה נעלמת מהלוח, והנתונים שלה נשמרים.", "Each row is a station on the day card. Rename it (e.g. 'Hot 1' to 'Daily kebab'), add a translation, move it between groups or switch it off. A switched-off station disappears from the board and its data is kept.", "Каждая строка – позиция в карточке дня. Переименуйте её, добавьте перевод, перенесите в другую группу или выключите. Выключенная позиция исчезает с доски, данные сохраняются.")}</p>`
+      + table([tx("פעיל", "On", "Вкл"), tx("שם", "Name", "Название"), "EN", "RU", tx("קבוצה", "Group", "Группа"), tx("בעלות", "In cost", "В себест."), tx("בדיקת חזרה", "Repeat check", "Повторы"), tx("ביום כריכים", "Sandwich day", "День сэндв."), tx("הערכה ₪", "Estimate ₪", "Оценка ₪"), ""], rows)
+      + `<datalist id="seclist">${secs.map(s => `<option value="${esc(s)}">`).join("")}</datalist>`
+      + (ro ? "" : `<h4>${tx("עמדה חדשה", "New station", "Новая позиция")}</h4><div class="addrow"><input id="st-he" placeholder="${esc(tx("שם, למשל: קבב יומי", "Name, e.g. Daily kebab", "Название, например: Кебаб дня"))}"><input id="st-sec" list="seclist" placeholder="${esc(tx("קבוצה (קיימת או חדשה)", "Group (existing or new)", "Группа (существующая или новая)"))}" value="${esc(secs[1] || secs[0] || "")}"><button class="btn primary" data-a="stadd">+ ${L("הוספה")}</button></div>`)
+      + `<p class="sheetnote" style="text-align:start">${tx("'בעלות' – העמדה נכנסת לעלות היומית, להזמנות ולהכנות. 'בדיקת חזרה' – התראה כשהמנה חוזרת באותו חודש. 'הערכה' – העלות כשאין עדיין עץ מוצר. לכל עמדה חדשה יש קטגוריה משלה בבנק המנות.", "'In cost' – the station counts in the daily cost, orders and prep. 'Repeat check' – alert when the dish repeats in the same month. 'Estimate' – the cost when there is no product tree yet. Each new station gets its own category in the dish bank.", "«В себест.» – позиция входит в себестоимость, заказы и заготовки. «Повторы» – предупреждение о повторе в месяце. «Оценка» – стоимость без техкарты. У новой позиции своя категория в банке блюд.")}</p>`;
+  }
+  if (setTab === "days") {
+    body = `<p class="sheetnote" style="text-align:start">${tx("באילו ימים המטבח עובד, ובאילו ימים מגישים רק כריכים. יום שמכבים נעלם מהלוח, והנתונים שלו נשמרים.", "Which days the kitchen works, and which days serve sandwiches only. A day you switch off disappears from the board and its data is kept.", "В какие дни работает кухня и в какие – только сэндвичи. Выключенный день исчезает с доски, данные сохраняются.")}</p>`
+      + table([L("יום"), tx("פעיל", "Working", "Рабочий"), tx("כריכים בלבד", "Sandwiches only", "Только сэндвичи")], CFG.days.map((d, i) => `<tr><td>${esc(DAYN[lang][i])}</td><td>${cb(`data-dcfg="${i}" data-k="on"`, d.on, DAYN[lang][i])}</td><td>${cb(`data-dcfg="${i}" data-k="sw"`, d.sw, L("כריכים בלבד"))}</td></tr>`).join(""));
+  }
+  if (setTab === "sups") {
+    body = table([L("ספק"), tx("מוצרים", "Products", "Продуктов"), ""], CFG.sups.map((s, ix) => `<tr><td><input class="tinp w" data-sup="${ix}" value="${esc(s)}"${ro ? " disabled" : ""}></td><td class="num">${Object.keys(ITEMS).filter(i => supOf(i) === s).length}</td><td>${ro ? "" : `<button class="xbtn" data-a="supdel" data-ix="${ix}" aria-label="${esc(L("מחיקה"))}">✕</button>`}</td></tr>`).join(""))
+      + (ro ? "" : `<div class="addrow"><input id="sup-new" placeholder="${esc(tx("ספק חדש", "New supplier", "Новый поставщик"))}"><button class="btn primary" data-a="supadd">+ ${L("הוספה")}</button></div>`)
+      + `<p class="sheetnote" style="text-align:start">${tx("את הספק של כל מוצר בוחרים בקטלוג המוצרים. שינוי שם כאן מתעדכן בכל המוצרים ובתעודות.", "Choose each product's supplier in the product catalog. Renaming here updates every product and document.", "Поставщика продукта выбирают в каталоге. Переименование здесь обновит все продукты и документы.")}</p>`;
+  }
+  if (setTab === "rules") {
+    body = table([tx("בדיקה", "Check", "Проверка"), tx("פעילה", "On", "Вкл")], `<tr><td>${tx("טונה לכל היותר פעם בשבוע בכריך החלבון", "Tuna at most once a week in the protein sandwich", "Тунец не чаще раза в неделю в белковом сэндвиче")}</td><td>${cb(`data-rule="tuna"`, CFG.rules.tuna, "tuna")}</td></tr><tr><td>${tx("עלות יומית מעל התקרה", "Daily cost over the cap", "Себестоимость дня выше лимита")}</td><td>✓</td></tr><tr><td>${tx("מנה שחוזרת באותו חודש – לפי העמדות שסומנו ב'בדיקת חזרה'", "A dish repeated in the same month – for stations marked 'Repeat check'", "Повтор блюда в месяце – для позиций с пометкой «Повторы»")}</td><td>✓</td></tr>`);
+  }
+  if (setTab === "backup") {
+    body = `<p class="sheetnote" style="text-align:start">${tx("קובץ גיבוי שומר את כל הלוח: תפריט, עצי מוצר, מחירים, פחת, תקציב והגדרות. אפשר לשחזר ממנו בכל מכשיר.", "A backup file keeps the whole board: menu, product trees, prices, waste, budget and settings. You can restore it on any device.", "Резервная копия хранит всю доску: меню, техкарты, цены, потери, бюджет и настройки. Её можно восстановить на любом устройстве.")}</p>
+      <div class="sheetbar" style="justify-content:flex-start"><button class="btn primary" data-a="backup">⬇ ${tx("הורדת גיבוי", "Download backup", "Скачать копию")}</button>${ro ? "" : `<label class="btn">⬆ ${tx("שחזור מקובץ", "Restore from file", "Восстановить из файла")}<input type="file" id="restore" accept="application/json,.json" style="display:none"></label>`}</div>`;
+  }
+  return `<article class="sheet" style="max-width:1000px">${backBar()}<h2>⚙ ${L("הגדרות")}</h2>${ro ? `<div class="notice">${tx("צפייה בלבד – רק בעלים ועורכים יכולים לשנות הגדרות.", "View only – only owners and editors can change settings.", "Только просмотр – менять настройки могут владельцы и редакторы.")}</div>` : ""}<div class="btabs">${tabs}</div>${body}</article>`;
+}
+function cfgChanged(msg) { applyCfg(); refreshDays(); save(); render(); if (msg) toast(msg); }
+async function settingsClick(a, b) {
+  if (a === "settab") { setTab = b.dataset.t; render(); return true; }
+  if (a === "stmove") { const i = +b.dataset.ix, j = i + +b.dataset.d; if (j < 0 || j >= CFG.st.length) return true; [CFG.st[i], CFG.st[j]] = [CFG.st[j], CFG.st[i]]; cfgChanged(); return true; }
+  if (a === "stdel") { const s = CFG.st[+b.dataset.ix]; if (!confirm(tx("למחוק את העמדה ", "Delete the station ", "Удалить позицию ") + s.he + "?")) return true; CFG.st.splice(+b.dataset.ix, 1); cfgChanged(); return true; }
+  if (a === "stadd") {
+    const he = ($("st-he").value || "").trim(), sec = ($("st-sec").value || "").trim() || CFG.st[0].sec; if (!he) { toast(tx("כתבו שם לעמדה", "Enter a station name", "Введите название позиции")); return true; }
+    const f = "x_" + Date.now().toString(36); let at = -1; CFG.st.forEach((s, i) => { if (s.sec === sec) at = i; });
+    const st = { f, he, sec, on: true, cost: true, dup: false, sw: false, pool: f, est: 200 };
+    if (at < 0) CFG.st.push(st); else CFG.st.splice(at + 1, 0, st);
+    cfgChanged(tx("העמדה נוספה. את המנות שלה מוסיפים בבנק המנות או ישירות בכרטיס היום.", "Station added. Add its dishes in the dish bank or straight on the day card.", "Позиция добавлена. Блюда для неё добавляйте в банке блюд или прямо в карточке дня.")); return true;
+  }
+  if (a === "supadd") { const n = ($("sup-new").value || "").trim(); if (!n || CFG.sups.includes(n)) return true; CFG.sups.push(n); cfgChanged(); return true; }
+  if (a === "supdel") { const n = CFG.sups[+b.dataset.ix]; if (!confirm(tx("למחוק את הספק ", "Delete the supplier ", "Удалить поставщика ") + n + "?")) return true; CFG.sups.splice(+b.dataset.ix, 1); Object.values(ITEMS).forEach(i => { if (i.s === n) delete i.s; }); cfgChanged(); return true; }
+  if (a === "backup") {
+    const dl = await claude.use("downloads"); if (!dl) { toast(tx("ההורדה לא זמינה כאן", "Download is not available here", "Скачивание недоступно")); return true; }
+    try { await dl.save({ filename: "גיבוי לוח מטבח " + isoOf(new Date()) + ".json", data: new TextEncoder().encode(JSON.stringify(snapshot())).buffer }); } catch (e) {}
+    return true;
+  }
+  if (a === "bdel") {
+    const t = b.dataset.t, c = b.dataset.c; if (!confirm(tx("להסיר את המנה מהבנק?", "Remove this dish from the bank?", "Убрать блюдо из банка?"))) return true;
+    if ((BANKX[c] || []).includes(t)) BANKX[c] = BANKX[c].filter(z => z !== t); else if (!CFG.bankHide.includes(t)) CFG.bankHide.push(t);
+    cfgChanged(); return true;
+  }
+  return false;
+}
+function settingsChange(el) {
+  if (el.dataset.st != null) {
+    const s = CFG.st[+el.dataset.st], k = el.dataset.k; if (!s) return true;
+    if (["on", "cost", "dup", "sw"].includes(k)) s[k] = el.checked;
+    else if (k === "est") s.est = Math.max(0, parseFloat(el.value) || 0);
+    else if (k === "he") { const v = el.value.trim(); if (!v) { render(); return true; } s.he = v; }
+    else if (k === "sec") { const v = el.value.trim(); if (v) s.sec = v; }
+    else s[k] = el.value.trim();
+    cfgChanged(); return true;
+  }
+  if (el.dataset.secname != null) {
+    const old = el.dataset.secname, v = el.value.trim(); if (!v || v === old) { render(); return true; }
+    CFG.st.forEach(s => { if (s.sec === old) s.sec = v; }); if (CFG.secTr[old]) { CFG.secTr[v] = CFG.secTr[old]; delete CFG.secTr[old]; }
+    cfgChanged(); return true;
+  }
+  if (el.dataset.sectr != null) { const sec = el.dataset.sectr; CFG.secTr[sec] = Object.assign({}, CFG.secTr[sec], { [el.dataset.l]: el.value.trim() }); cfgChanged(); return true; }
+  if (el.dataset.dcfg != null) {
+    const d = CFG.days[+el.dataset.dcfg]; d[el.dataset.k] = el.checked;
+    if (!CFG.days.some(z => z.on)) { d.on = true; toast(tx("צריך לפחות יום עבודה אחד", "At least one working day is needed", "Нужен хотя бы один рабочий день")); }
+    cfgChanged(); return true;
+  }
+  if (el.dataset.sup != null) {
+    const ix = +el.dataset.sup, old = CFG.sups[ix], v = el.value.trim(); if (!v || v === old) { render(); return true; }
+    Object.keys(ITEMS).forEach(i => { if (supOf(i) === old) ITEMS[i].s = v; });
+    Object.values(DOCS).forEach(list => list.forEach(d => { if (d.sup === old) d.sup = v; }));
+    CFG.sups[ix] = v; cfgChanged(); return true;
+  }
+  if (el.dataset.rule) { CFG.rules[el.dataset.rule] = el.checked; cfgChanged(); return true; }
+  if (el.id === "restore") {
+    const f = el.files && el.files[0]; if (!f) return true;
+    f.text().then(t => { let snap; try { snap = JSON.parse(t); } catch (e) { toast(tx("הקובץ לא תקין", "The file is not valid", "Файл повреждён")); return; }
+      if (!snap || !Array.isArray(snap.days)) { toast(tx("זה לא קובץ גיבוי של הלוח", "This is not a board backup file", "Это не резервная копия доски")); return; }
+      if (!confirm(tx("השחזור יחליף את כל הלוח הנוכחי. להמשיך?", "Restoring replaces the whole current board. Continue?", "Восстановление заменит всю текущую доску. Продолжить?"))) return;
+      resetState(); applySnap(snap); save(); render(); toast(tx("הלוח שוחזר מהגיבוי", "Board restored from the backup", "Доска восстановлена"));
+    });
+    return true;
+  }
+  return false;
 }
 
 // ---------- feedback ----------
@@ -1089,8 +1242,8 @@ function swPrintDialog() {
     <p class="tsub" id="sw-st">${tx("השפה לפי הבחירה למעלה (עב / EN / RU).", "Language follows the choice at the top (HE / EN / RU).", "Язык – по выбору вверху (HE / EN / RU).")}</p><div><button class="btn" data-a="swclose">${L("סגירה")}</button></div></div>`;
   document.body.append(bg);
 }
-function swPick(from, n) { const all = days.filter(x => x.date >= from && ["swp", "swv", "swc"].some(f => (x[f] || "").trim())); if (n === 1) return all.slice(0, 1); const end = new Date(from + "T12:00:00"); end.setDate(end.getDate() + n); const e = isoOf(end); return all.filter(x => x.date < e); }
-const SWF = () => [["swp", L("חלבון")], ["swv", L("טבעוני")], ["swc", L("גבינה")]];
+function swPick(from, n) { const all = days.filter(x => x.date >= from && [...SWSET].some(f => (x[f] || "").trim())); if (n === 1) return all.slice(0, 1); const end = new Date(from + "T12:00:00"); end.setDate(end.getDate() + n); const e = isoOf(end); return all.filter(x => x.date < e); }
+const SWF = () => [...SWSET].map(f => [f, L(SEC_LAB[f])]);
 async function swDocx(list) {
   const rtl = lang === "he"; const X = s => esc(s);
   const pPr = extra => "<w:pPr>" + (rtl ? "<w:bidi/>" : "") + (extra || "") + "</w:pPr>";
@@ -1101,7 +1254,7 @@ async function swDocx(list) {
   const cell = c => { const x = byId[c]; const dw = new Date(c + "T12:00:00").getDay(); let h = `<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr>` + para(dayName(dw) + " " + short(c), true, 24, "2F6B4F", `<w:spacing w:after="60"/>`);
     if (x) SWF().forEach(([f, l]) => { const v = (x[f] || "").trim(); if (v) h += para(l, true, 18, "2F6B4F", `<w:spacing w:before="80" w:after="0"/>`) + para(nm(v), false, 22, null, `<w:spacing w:after="40"/>`); });
     else h += para("", false, 22); return h + "</w:tc>"; };
-  const rows = wks.map(w => "<w:tr>" + (one ? [list[0].date] : [0, 1, 2, 3, 4].map(n => addD(w, n))).map(cell).join("") + "</w:tr>").join("");
+  const rows = wks.map(w => "<w:tr>" + (one ? [list[0].date] : WD().map(n => addD(w, n))).map(cell).join("") + "</w:tr>").join("");
   const B = ["top", "left", "bottom", "right", "insideH", "insideV"].map(s => `<w:${s} w:val="single" w:sz="4" w:color="999999"/>`).join("");
   const title = tx("תפריט כריכים", "Sandwich menu", "Меню сэндвичей") + "  " + short(list[0].date) + (one ? "" : " – " + short(list[list.length - 1].date));
   const body = para(title, true, 36, null, `<w:jc w:val="center"/><w:spacing w:after="200"/>`) + `<w:tbl><w:tblPr>${rtl ? "<w:bidiVisual/>" : ""}<w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${B}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>${rows}</w:tbl>`;
@@ -1116,7 +1269,7 @@ function swPrintHTML(list) {
   const byId = Object.fromEntries(list.map(x => [x.date, x])); const wks = [...new Set(list.map(x => weekStart(x.date)))].sort(); const one = list.length === 1;
   const addD = (iso, n) => { const t = new Date(iso + "T12:00:00"); t.setDate(t.getDate() + n); return isoOf(t); };
   const cell = c => { const x = byId[c]; const dw = new Date(c + "T12:00:00").getDay(); return `<td class="${x ? "" : "off"}"><div class="dh">${esc(dayName(dw))} ${short(c)}</div>${x ? SWF().map(([f, l]) => (x[f] || "").trim() ? `<div class="sw"><i>${esc(l)}</i>${esc(nm(x[f].trim()))}</div>` : "").join("") : ""}</td>`; };
-  return `<style>#print-area{font-family:Assistant,Arial,sans-serif;color:#111}#print-area h1{font-family:'Frank Ruhl Libre',serif;font-size:22px;text-align:center;margin:0 0 8px}#print-area table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}#print-area td{border:1px solid #9aa;padding:0;vertical-align:top}#print-area td.off{background:#f6f6f6}#print-area .dh{background:#2f6b4f;color:#fff;padding:3px 6px;font-weight:700}#print-area .sw{padding:4px 6px;border-top:1px solid #e2e2e2}#print-area .sw i{display:block;font-style:normal;font-weight:700;font-size:.8em;color:#2f6b4f}@page{size:A4 landscape;margin:10mm}</style><div dir="${lang === "he" ? "rtl" : "ltr"}"><h1>${tx("תפריט כריכים", "Sandwich menu", "Меню сэндвичей")} ${short(list[0].date)}${one ? "" : " – " + short(list[list.length - 1].date)}</h1><table>${wks.map(w => "<tr>" + (one ? [list[0].date] : [0, 1, 2, 3, 4].map(n => addD(w, n))).map(cell).join("") + "</tr>").join("")}</table></div>`;
+  return `<style>#print-area{font-family:Assistant,Arial,sans-serif;color:#111}#print-area h1{font-family:'Frank Ruhl Libre',serif;font-size:22px;text-align:center;margin:0 0 8px}#print-area table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}#print-area td{border:1px solid #9aa;padding:0;vertical-align:top}#print-area td.off{background:#f6f6f6}#print-area .dh{background:#2f6b4f;color:#fff;padding:3px 6px;font-weight:700}#print-area .sw{padding:4px 6px;border-top:1px solid #e2e2e2}#print-area .sw i{display:block;font-style:normal;font-weight:700;font-size:.8em;color:#2f6b4f}@page{size:A4 landscape;margin:10mm}</style><div dir="${lang === "he" ? "rtl" : "ltr"}"><h1>${tx("תפריט כריכים", "Sandwich menu", "Меню сэндвичей")} ${short(list[0].date)}${one ? "" : " – " + short(list[list.length - 1].date)}</h1><table>${wks.map(w => "<tr>" + (one ? [list[0].date] : WD().map(n => addD(w, n))).map(cell).join("") + "</tr>").join("")}</table></div>`;
 }
 
 // ---------- documents (photos / PDFs) ----------
@@ -1140,7 +1293,7 @@ async function uploadDocs(files) {
 // ---------- cloud (Supabase): login, kitchens, shared data – only in the installed app ----------
 const SB_URL = "https://pvpttfxznxxymuxqpzim.supabase.co", SB_KEY = "sb_publishable_DNlgq0iO7sOisBFhJtF3JQ_JQvVPozm";
 const CLOUD = { sb: null, user: null, kid: null, kname: "", role: "", kitchens: [], sent: {}, timer: null, ch: null, sync: "", busy: false };
-const SNAP_KEYS = ["days", "tree", "bankx", "waste", "docs", "tauto", "budget", "sups", "items", "prices", "s"];
+const SNAP_KEYS = ["cfg", "days", "tree", "bankx", "waste", "docs", "tauto", "budget", "sups", "items", "prices", "s"];
 const SIGNED = {};
 const canEdit = () => !CLOUD.kid || CLOUD.role === "owner" || CLOUD.role === "editor";
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); }); }
@@ -1270,10 +1423,13 @@ async function ensureSigned(list) {
 // ---------- events ----------
 document.addEventListener("click", async e => {
   const vb = e.target.closest("#views button"); if (vb) { const v = vb.dataset.v; if (v === "day") { if (view === "week") { const w = weeks()[weekIdx]; const t = todayIdx(); dayIdx = days[t] && weekStart(days[t].date) === w ? t : days.findIndex(x => weekStart(x.date) === w && !x.tuesday); } else dayIdx = todayIdx(); } if (v === "week" && view === "day" && days[dayIdx]) weekIdx = Math.max(0, weeks().indexOf(weekStart(days[dayIdx].date))); setView(v); return; }
-  const lb = e.target.closest("#langsw button"); if (lb) { lang = lb.dataset.l; saveUI(); render(); paintTree(); return; }
+  const lb = e.target.closest("#langsw button"); if (lb) { lang = lb.dataset.l; saveUI(); render(); paintTree(); paintDrawer(); return; }
   if (e.target.closest("#acct")) { openAcct(); return; }
-  if (e.target.closest("#skinbtn")) { e.stopPropagation(); toggleSkin(); return; }
-  const so = e.target.closest(".skinopt"); if (so) { skin = so.dataset.s; saveUI(); document.getElementById("skinpop")?.remove(); render(); return; }
+  if (e.target.closest("#gear")) { setView("settings"); return; }
+  if (e.target.closest("#menubtn")) { openDrawer(); return; }
+  if (e.target.classList.contains("drawerbg") || e.target.closest("#drawerx")) { closeDrawer(); return; }
+  const dv = e.target.closest("[data-go]"); if (dv) { closeDrawer(); setView(dv.dataset.go); return; }
+  const so = e.target.closest(".skinopt"); if (so) { skin = so.dataset.s; saveUI(); render(); paintDrawer(); return; }
   if (!e.target.closest("#skinpop")) document.getElementById("skinpop")?.remove();
   if (e.target.id === "prev" || e.target.id === "next") { const d = e.target.id === "next" ? 1 : -1;
     if (d === 1 && ((view === "week" && weekIdx >= weeks().length - 1) || (view === "day" && dayIdx >= days.length - 1))) { if (!canEdit()) return; addWeek(); if (view === "week") weekIdx = weeks().length - 1; else dayIdx++; editing = null; save(); render(); toast(tx("נוסף שבוע חדש – התפריט הועתק מלפני 4 שבועות. ערכו לפי הצורך.", "A new week was added, copied from 4 weeks back. Edit as needed.", "Добавлена новая неделя – копия меню 4 недели назад. Измените при необходимости.")); return; } if (view === "month" || (view === "wreport" && wrMode === "month")) monthIdx += d; else if (view === "day") dayIdx += d; else weekIdx += d; editing = null; render(); return; }
@@ -1291,6 +1447,7 @@ document.addEventListener("click", async e => {
   if (a === "print") { printNow(); return; }
   if (["login", "signup", "logout", "kopen", "kcreate", "kjoin", "kinvite"].includes(a)) { acctAction(a, b); return; }
   if (a === "acctclose") { $("acctdlg").remove(); return; }
+  if (await settingsClick(a, b)) return;
   if (a === "rules") { rulesOpen = !rulesOpen; render(); return; }
   if (a === "budget") { budgetOpen = !budgetOpen; render(); return; }
   if (a === "omode") { orderMode = b.dataset.m; render(); return; }
@@ -1328,6 +1485,7 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("keydown", e => {
   if (e.target.id === "edit-ta") { if (e.key === "Escape") { editing = null; render(); } if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) document.querySelector('[data-a="save"]').click(); return; }
+  if (e.key === "Escape" && document.getElementById("drawer")) { closeDrawer(); return; }
   if (e.key === "Escape") { const d = [...document.querySelectorAll(".dlgbg")].pop(); if (d) { d.remove(); if (d.id === "treedlg") { treeDlg = null; render(); } return; } if (printDay || !BOARDV.includes(view)) backToBoard(); }
 });
 document.addEventListener("input", e => {
@@ -1336,6 +1494,7 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => {
   const el = e.target;
+  if (settingsChange(el)) return;
   if (el.dataset.diners) { const v = parseInt(el.value, 10); const x = days.find(y => y.id === el.dataset.diners); if (x && v >= 10 && v <= 5000) { x.diners = v; save(); } render(); return; }
   if (el.dataset.bud) { const v = parseFloat(el.value.replace(/[,₪\s]/g, "")); if (isFinite(v) && v >= 0) { BUDGET.months[el.dataset.bud] = v; save(); } render(); return; }
   if (el.dataset.act) { const v = parseFloat(el.value.replace(/[,₪\s]/g, "")); if (isFinite(v) && v >= 0) { BUDGET.actual[el.dataset.act] = v; save(); } render(); return; }
@@ -1351,6 +1510,18 @@ document.addEventListener("change", e => {
   if (el.id === "s-diners") { const v = parseInt(el.value, 10); if (v >= 10 && v <= 5000) { const old = S.diners; S.diners = v; days.forEach(x => { if (!x.diners || x.diners === old) x.diners = v; }); save(); } render(); return; }
   if (el.id === "s-cap") { const v = parseFloat(el.value); if (v >= 0) { S.cap = v; save(); } render(); return; }
 });
+function openDrawer() { closeDrawer(); const bg = document.createElement("div"); bg.className = "drawerbg"; bg.id = "drawerbg"; const d = document.createElement("aside"); d.className = "drawer"; d.id = "drawer"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", tx("תפריט", "Menu", "Меню")); document.body.append(bg, d); paintDrawer(); setTimeout(() => d.classList.add("open"), 10); }
+function closeDrawer() { document.getElementById("drawer")?.remove(); document.getElementById("drawerbg")?.remove(); }
+function paintDrawer() {
+  const d = document.getElementById("drawer"); if (!d) return;
+  const cur = printDay ? "" : view;
+  d.innerHTML = `<div class="dtop"><b>${esc(nm(S.name))}</b><button class="xbtn" id="drawerx" aria-label="${esc(L("סגירה"))}" style="font-size:18px">✕</button></div>
+    <nav class="dnav">${MORE_VIEWS.map(([k, ic, n]) => `<button data-go="${k}" aria-current="${cur === k}"><span class="dic">${ic}</span>${esc(L(n))}</button>`).join("")}</nav>
+    <div class="dsec">${tx("שפה", "Language", "Язык")}</div>
+    <div class="langsw" id="langsw" role="group" style="align-self:flex-start">${[["he", "עברית"], ["en", "English"], ["ru", "Русский"]].map(([k, n]) => `<button data-l="${k}" aria-pressed="${lang === k}">${n}</button>`).join("")}</div>
+    <div class="dsec">${L("עיצוב")}</div>
+    <div class="dskins">${SKINS.map(([k, he, en, ru, desc, sw]) => `<button class="skinopt" data-s="${k}" aria-pressed="${skin === k}"><span class="skinsw">${sw.map(c => `<i style="background:${c}"></i>`).join("")}</span><b>${esc(tx(he, en, ru))}</b><small>${esc(lang === "he" ? desc : "")}</small></button>`).join("")}</div>`;
+}
 function toggleSkin() {
   const old = document.getElementById("skinpop"); if (old) { old.remove(); return; }
   const p = document.createElement("div"); p.id = "skinpop"; p.className = "skinpop"; p.setAttribute("role", "dialog");
