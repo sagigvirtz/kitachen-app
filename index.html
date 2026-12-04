@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-skin="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>דמו – לוח תפריט ועלויות למטבח</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6b4f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="לוח מטבח">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@600;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#f2f4f0;--panel:#fff;--ink:#1c241f;--muted:#5d6a62;--line:#d9dfd8;--herb:#2f6b4f;--herb-soft:#e3efe8;--warn:#9a5b00;--warn-soft:#fbefd9;--bad:#a3271f;--on:#fff;--fb:"Assistant","Arial Hebrew",Arial,sans-serif;--fh:"Frank Ruhl Libre",serif;--fm:"Assistant","Arial Hebrew",Arial,sans-serif}
+html[data-skin="fc"]{--bg:#eef2f0;--panel:#fff;--ink:#16201b;--muted:#5b6a63;--line:#d6dfda;--herb:#1e6b47;--herb-soft:#dcece3;--warn:#9a5b00;--warn-soft:#fbefd9;--bad:#b3261e;--on:#fff;--fb:"IBM Plex Sans","Assistant","Arial Hebrew",Arial,sans-serif;--fh:"Barlow Condensed","Assistant",Arial,sans-serif;--fm:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+html[data-skin="dark"]{color-scheme:dark;--bg:#0e1311;--panel:#151c19;--ink:#e4ebe7;--muted:#97a69f;--line:#29352f;--herb:#5fc292;--herb-soft:#1c3328;--warn:#f0a948;--warn-soft:#3a2a10;--bad:#ff8a80;--on:#08130d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--fb)}
+.wrap{max-width:1200px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:28px;font-family:var(--fh);font-weight:700}
+h3{margin:14px 0 6px;font-size:16px;color:var(--herb);font-family:var(--fh)}
+.sub{color:var(--muted);margin:4px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav button,.btn{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 13px;cursor:pointer}
+nav button[aria-pressed="true"],.btn.primary{background:var(--herb);border-color:var(--herb);color:var(--on)}
+.btn.del{color:var(--bad);border-color:var(--bad)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;color:var(--muted);font-size:12px;border-bottom:1.5px solid var(--ink);padding:6px}
+td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-family:var(--fm)}
+tr.sum td{font-weight:700;border-bottom:1.5px solid var(--ink)}
+tr.rep td{background:var(--warn-soft)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--herb-soft);color:var(--herb)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--panel);color:var(--ink);max-width:100%}
+input.num{width:9ch;direction:ltr;text-align:start;font-family:var(--fm)}
+select.dish{width:100%;min-width:150px}
+.note{color:var(--muted);font-size:13px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel)}
+.card h3{margin:0 0 6px}
+ul{margin:0;padding-inline-start:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+.uibar select{padding:3px 6px;font-size:13px}
+.big{font-size:18px;font-weight:700}
+.mf{display:flex;flex-direction:column;gap:3px;margin:6px 0}
+.mf label{font-size:13px;color:var(--muted)}
+.mob{display:none}
+@media (max-width:720px){.desk{display:none}.mob{display:block}.mday{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px;margin-bottom:10px}.mday.rep{background:var(--warn-soft)}.mday>header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap}.mday .mf label{font-size:12px}.mday select.dish{width:100%;min-width:0}}
+#print-area{display:none}
+html[data-skin="fc"] th{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+html[data-skin="fc"] .panel,html[data-skin="fc"] .card{border-radius:10px}
+@media print{
+  body *{visibility:hidden!important}
+  #print-area,#print-area *{visibility:visible!important}
+  #print-area{display:block!important;position:absolute;left:0;top:0;width:100%;padding:10px;background:#fff;color:#000}
+  #print-area table{font-size:12px}
+  #print-area h2{font-size:18px;margin:0 0 6px}
+  .pb{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="ttl"></h1>
+    <p class="sub" id="subt"></p>
+    <div class="row uibar" id="uibar"><label><span id="lbl-lang"></span> <select id="langSel"></select></label> <label><span id="lbl-skin"></span> <select id="skinSel"></select></label></div>
+  </header>
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="print-area"></div>
+<script>
+// ---------- app shell: stand-ins for features that exist only inside Claude ----------
+// downloads -> a normal browser download; assets (file uploads) and db (shared feedback) -> not available until Supabase.
+if (!window.claude) window.claude = { use: async name => {
+  if (name === "downloads") return { save: async ({ filename, data }) => {
+    const url = URL.createObjectURL(new Blob([data]));
+    const a = document.createElement("a"); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  } };
+  return null;
+} };
+
+// ---------- settings ----------
+const S = { name: "מסעדת השקד", diners: 300, cap: 2800, start: [2027, 0, 3] };
+
+// ---------- UI language and design (saved per device) ----------
+let LANG = "he", SKIN = "classic";
+const UI_KEY = "demo-ui";
+try { const u = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if (u) { if (["he", "en", "ru"].includes(u.lang)) LANG = u.lang; if (["classic", "fc", "dark"].includes(u.skin)) SKIN = u.skin; } } catch (e) {}
+function saveUI() { try { localStorage.setItem(UI_KEY, JSON.stringify({ lang: LANG, skin: SKIN })); } catch (e) {} }
+const LI = () => LANG === "he" ? 0 : LANG === "en" ? 1 : 2;
+const tx = (...a) => a[LI()];
+const LOC = () => LANG === "he" ? "he-IL" : LANG === "ru" ? "ru-RU" : "en-GB";
+const num = (v, o) => v.toLocaleString(LOC(), o);
+
+// ---------- catalog (fictional prices, ex VAT; Hebrew keys) ----------
+const CAT = `#ירקות ופירות
+עגבנייה|קג|9.5
+עגבנייה שרי|קג|15.8
+מלפפון|קג|6.2
+פלפל אדום|קג|14
+פלפל ירוק|קג|8
+בצל|קג|5
+בצל סגול|קג|9
+גזר|קג|5.5
+גזר מקולף|קג|7.5
+כרוב לבן|קג|4.5
+כרוב סגול|קג|7
+שומר|קג|9
+קולורבי|קג|7
+בטטה|קג|6.5
+חציל|קג|7.5
+תפוח אדמה|קג|4
+לימון|קג|9.5
+תפוז|קג|6
+תפוח|קג|11
+אבוקדו|יח|7.5
+אבטיח|קג|3.5
+רימון|קג|14
+סלק|קג|5
+דלעת|קג|5.5
+זוקיני|קג|8
+ברוקולי|קג|11
+כרובית|קג|9
+אפרסמון|קג|16
+מנגו|קג|18
+תות|קג|22
+ענבים|קג|17
+פטריות שמפיניון|קג|20
+#עלים ועשבי תיבול
+חסה|יח|8
+חסה לבבות|יח|6.5
+רוקט|קג|28
+תרד|קג|18
+פטרוזיליה|אגד|3
+כוסברה|אגד|3
+נענע|אגד|3.5
+שמיר|אגד|3
+#מוצרי חלב
+חלב|ליטר|6
+שמנת מתוקה|ליטר|24
+חמאה|קג|62
+לאבנה|קג|26
+גבינה בולגרית|קג|38
+גבינה צהובה|קג|42
+מוצרלה|קג|36
+גבינת שמנת 225 גרם|יח|10.3
+קוטג'|קג|14
+יוגורט טבעי|ליטר|11
+פרמזן|קג|95
+גבינה צפתית|קג|35
+#ביצים
+ביצה|יח|0.95
+ביצים קשות במגש|תבנית|18
+#קפואים
+תירס קפוא|קג|11
+אפונה קפואה|קג|12
+פירות יער קפואים|קג|34
+עלי כרוב קפואים|קג|14
+#מאפים ובצקים
+לחם לבן|יח|9
+פוקצ'ה|יח|8
+לחמנייה|יח|2.2
+טורטייה|יח|2.5
+בצק עלים|קג|34
+קרוטונים|קג|28
+#יבשים ושימורים
+טחינה גולמית|קג|20
+שמן זית|ליטר|34
+מיונז|ליטר|18
+טונה בשמן|קופסה|7.5
+חומוס מבושל|קג|11
+עדשים|קג|14
+בורגול|קג|13
+קינואה|קג|42
+מג'דרה|קג|15
+דבש|קג|55
+סילאן|קג|22
+אגוזי מלך|קג|78
+שקדים|קג|45
+צנוברים|קג|120
+קמח|קג|5
+סוכר|קג|6
+מלח|קג|3
+תבלינים מעורבים|קג|60
+שום|קג|22
+ביצה קשה לכריך|יח|0.95`;
+
+// ---------- translations: he|en|ru (keys stay Hebrew in the data) ----------
+const TR = `קג|kg|кг
+ליטר|l|л
+יח|pc|шт
+קופסה|can|банка
+אגד|bunch|пучок
+תבנית|tray|лоток
+ירקות ופירות|Fruit & vegetables|Овощи и фрукты
+עלים ועשבי תיבול|Leaves & herbs|Зелень и пряности
+מוצרי חלב|Dairy|Молочные продукты
+ביצים|Eggs|Яйца
+קפואים|Frozen|Заморозка
+מאפים ובצקים|Bakery & dough|Выпечка и тесто
+יבשים ושימורים|Dry goods & canned|Сухие продукты и консервы
+ספק ירקות הגליל|Galilee Produce|Овощи Галилеи
+מאפיית הכרמל|Carmel Bakery|Пекарня Кармель
+מוצרי חלב הנגב|Negev Dairy|Молочные Негева
+ספק כללי|General supplier|Общий поставщик
+מסעדת השקד|Almond Restaurant|Ресторан «Миндаль»
+עגבנייה|Tomato|Помидор
+עגבנייה שרי|Cherry tomato|Помидоры черри
+מלפפון|Cucumber|Огурец
+פלפל אדום|Red pepper|Красный перец
+פלפל ירוק|Green pepper|Зелёный перец
+בצל|Onion|Лук репчатый
+בצל סגול|Red onion|Красный лук
+גזר|Carrot|Морковь
+גזר מקולף|Peeled carrot|Морковь очищенная
+כרוב לבן|White cabbage|Белая капуста
+כרוב סגול|Red cabbage|Краснокочанная капуста
+שומר|Fennel|Фенхель
+קולורבי|Kohlrabi|Кольраби
+בטטה|Sweet potato|Батат
+חציל|Eggplant|Баклажан
+תפוח אדמה|Potato|Картофель
+לימון|Lemon|Лимон
+תפוז|Orange|Апельсин
+תפוח|Apple|Яблоко
+אבוקדו|Avocado|Авокадо
+אבטיח|Watermelon|Арбуз
+רימון|Pomegranate|Гранат
+סלק|Beetroot|Свёкла
+דלעת|Pumpkin|Тыква
+זוקיני|Zucchini|Цуккини
+ברוקולי|Broccoli|Брокколи
+כרובית|Cauliflower|Цветная капуста
+אפרסמון|Persimmon|Хурма
+מנגו|Mango|Манго
+תות|Strawberry|Клубника
+ענבים|Grapes|Виноград
+פטריות שמפיניון|Champignon mushrooms|Шампиньоны
+חסה|Lettuce|Салат
+חסה לבבות|Romaine hearts|Салат ромэн
+רוקט|Arugula|Руккола
+תרד|Spinach|Шпинат
+פטרוזיליה|Parsley|Петрушка
+כוסברה|Coriander|Кинза
+נענע|Mint|Мята
+שמיר|Dill|Укроп
+חלב|Milk|Молоко
+שמנת מתוקה|Heavy cream|Сливки 33%
+חמאה|Butter|Масло сливочное
+לאבנה|Labneh|Лабне
+גבינה בולגרית|Bulgarian cheese|Болгарский сыр
+גבינה צהובה|Yellow cheese|Твёрдый сыр
+מוצרלה|Mozzarella|Моцарелла
+גבינת שמנת 225 גרם|Cream cheese 225 g|Сливочный сыр 225 г
+קוטג'|Cottage cheese|Творог
+יוגורט טבעי|Natural yogurt|Натуральный йогурт
+פרמזן|Parmesan|Пармезан
+גבינה צפתית|Tzfat cheese|Цфатский сыр
+ביצה|Egg|Яйцо
+ביצים קשות במגש|Hard-boiled eggs, tray|Яйца вкрутую, лоток
+תירס קפוא|Frozen corn|Замороженная кукуруза
+אפונה קפואה|Frozen peas|Замороженный горошек
+פירות יער קפואים|Frozen berries|Замороженные ягоды
+עלי כרוב קפואים|Frozen cabbage leaves|Замороженные листья капусты
+לחם לבן|White bread|Белый хлеб
+פוקצ'ה|Focaccia|Фокачча
+לחמנייה|Bread roll|Булочка
+טורטייה|Tortilla|Тортилья
+בצק עלים|Phyllo dough|Тесто филло
+קרוטונים|Croutons|Крутоны
+טחינה גולמית|Raw tahini|Кунжутная паста тахини
+שמן זית|Olive oil|Оливковое масло
+מיונז|Mayonnaise|Майонез
+טונה בשמן|Tuna in oil|Тунец в масле
+חומוס מבושל|Cooked chickpeas|Варёный нут
+עדשים|Lentils|Чечевица
+בורגול|Bulgur|Булгур
+קינואה|Quinoa|Киноа
+מג'דרה|Mujadara|Маджадра
+דבש|Honey|Мёд
+סילאן|Date syrup|Финиковый сироп
+אגוזי מלך|Walnuts|Грецкие орехи
+שקדים|Almonds|Миндаль
+צנוברים|Pine nuts|Кедровые орехи
+קמח|Flour|Мука
+סוכר|Sugar|Сахар
+מלח|Salt|Соль
+תבלינים מעורבים|Mixed spices|Смесь специй
+שום|Garlic|Чеснок
+ביצה קשה לכריך|Hard-boiled egg for sandwich|Яйцо вкрутую для сэндвича
+סלט ירקות ישראלי|Israeli vegetable salad|Израильский овощной салат
+סלט שוק|Shuk salad|Салат «шук»
+סלט יווני|Greek salad|Греческий салат
+סלט כרוב ותפוז|Cabbage & orange salad|Салат из капусты с апельсином
+סלט מלפפון ושומר|Cucumber & fennel salad|Салат из огурца и фенхеля
+סלט חסה עם פרי ואגוזים|Lettuce salad with fruit & nuts|Салат с фруктами и орехами
+סלט חסה ירוק וויניגרט|Green lettuce with vinaigrette|Зелёный салат с винегретом
+סלט חסה עם גבינה ודבש|Lettuce with cheese & honey|Салат с сыром и мёдом
+סלט בורגול וטבולה|Bulgur & tabbouleh salad|Салат из булгура и табуле
+סלט עדשים ומג'דרה|Lentil & mujadara salad|Салат из чечевицы и маджадры
+סלט קינואה וחומוס|Quinoa & chickpea salad|Салат из киноа и нута
+שקשוקה|Shakshuka|Шакшука
+פריטטה ירקות|Vegetable frittata|Фриттата с овощами
+פנקייק עם חמאת דבש|Pancakes with honey butter|Блины с медово-масляным соусом
+לביבות תפוחי אדמה|Potato latkes|Картофельные латкес
+בורקס גבינות|Cheese borekas|Бурекас с сыром
+קיש ירקות|Vegetable quiche|Киш с овощами
+חביתת תבלינים|Spiced omelette|Омлет со специями
+מרק עדשים|Lentil soup|Чечевичный суп
+לאבנה בשמן זית|Labneh with olive oil|Лабне с оливковым маслом
+טונה ומיונז|Tuna & mayo|Тунец с майонезом
+גבינה בולגרית ומלון|Bulgarian cheese & melon|Болгарский сыр и дыня
+קוטג' וצנוברים|Cottage cheese & pine nuts|Творог с кедровыми орехами
+סלט פירות עונתי|Seasonal fruit salad|Сезонный фруктовый салат
+קרפצ'יו בטטה|Sweet potato carpaccio|Карпаччо из батата
+ביצה קשה וחציל|Egg & eggplant|Яйцо и баклажан
+הודו ומלפפון|Turkey & cucumber|Индейка и огурец
+חומוס ואבוקדו|Hummus & avocado|Хумус и авокадо
+טופו מוקפץ|Stir-fried tofu|Тофу с овощами
+ירקות צלויים בפוקצ'ה|Roasted vegetables on focaccia|Печёные овощи на фокачче
+גבינה צהובה ועגבנייה|Yellow cheese & tomato|Твёрдый сыр и помидор
+בולגרית ושום|Bulgarian cheese & garlic|Болгарский сыр и чеснок
+צפתית וירוקים|Tzfat cheese & greens|Цфатский сыр и зелень
+מנות חמות|Hot dishes|Горячие блюда
+מנות קרות|Cold dishes|Холодные блюда
+סלטי ירקות|Vegetable salads|Овощные салаты
+סלטי חסה|Lettuce salads|Салаты из салата
+קטניה ודגנים|Legumes & grains|Бобовые и крупы
+כריכים – חלבון|Sandwiches – protein|Сэндвичи – белок
+כריכים – טבעוני|Sandwiches – vegan|Сэндвичи – веган
+כריכים – גבינה|Sandwiches – cheese|Сэндвичи – сыр`;
+const NAMES = {};
+TR.split("\n").forEach(l => { const [he, en, ru] = l.split("|"); NAMES[he.trim()] = [en.trim(), ru.trim()]; });
+const nm = n => { const e = NAMES[n]; return e ? (LANG === "he" ? n : (LANG === "en" ? e[0] : e[1])) : n; };
+
+const ITEMS = {}; let cat = "";
+CAT.split("\n").forEach(l => { l = l.trim(); if (!l) return; if (l[0] === "#") { cat = l.slice(1); return; }
+  const [n, u, p] = l.split("|"); ITEMS[n] = { n, u, p: +p, c: cat }; });
+
+// ---------- dish bank ----------
+const BANK = {
+  veg: ["סלט ירקות ישראלי", "סלט שוק", "סלט יווני", "סלט כרוב ותפוז", "סלט מלפפון ושומר"],
+  lettuce: ["סלט חסה עם פרי ואגוזים", "סלט חסה ירוק וויניגרט", "סלט חסה עם גבינה ודבש"],
+  legume: ["סלט בורגול וטבולה", "סלט עדשים ומג'דרה", "סלט קינואה וחומוס"],
+  hot: ["שקשוקה", "פריטטה ירקות", "פנקייק עם חמאת דבש", "לביבות תפוחי אדמה", "בורקס גבינות", "קיש ירקות", "חביתת תבלינים", "מרק עדשים"],
+  cold: ["לאבנה בשמן זית", "טונה ומיונז", "גבינה בולגרית ומלון", "קוטג' וצנוברים", "סלט פירות עונתי", "קרפצ'יו בטטה"],
+  sw: { protein: ["טונה ומיונז", "ביצה קשה וחציל", "הודו ומלפפון"], vegan: ["חומוס ואבוקדו", "טופו מוקפץ", "ירקות צלויים בפוקצ'ה"], cheese: ["גבינה צהובה ועגבנייה", "בולגרית ושום", "צפתית וירוקים"] }
+};
+const POOL = { veg: BANK.veg, lettuce: BANK.lettuce, legume: BANK.legume, hot1: BANK.hot, hot2: BANK.hot, cold1: BANK.cold, cold2: BANK.cold, swp: BANK.sw.protein, swv: BANK.sw.vegan, swc: BANK.sw.cheese };
+const SUPS = ["ספק ירקות הגליל", "מאפיית הכרמל", "מוצרי חלב הנגב", "ספק כללי"];
+
+// ---------- product trees: qty for 300 diners ----------
+const TREE = {
+  "שקשוקה": [["עגבנייה", 15, "קג"], ["פלפל אדום", 5, "קג"], ["בצל", 3, "קג"], ["ביצה", 180, "יח"], ["שמן זית", 0.5, "ליטר"], ["שום", 0.3, "קג"]],
+  "סלט ירקות ישראלי": [["מלפפון", 8, "קג"], ["עגבנייה", 8, "קג"], ["בצל סגול", 1.5, "קג"], ["לימון", 1, "קג"], ["שמן זית", 0.8, "ליטר"], ["פטרוזיליה", 6, "אגד"]],
+  "סלט בורגול וטבולה": [["בורגול", 6, "קג"], ["פטרוזיליה", 6, "אגד"], ["עגבנייה", 4, "קג"], ["לימון", 1, "קג"], ["שמן זית", 0.6, "ליטר"]],
+  "לאבנה בשמן זית": [["לאבנה", 4, "קג"], ["שמן זית", 0.5, "ליטר"], ["תבלינים מעורבים", 0.1, "קג"]],
+  "טונה ומיונז": [["טונה בשמן", 30, "קופסה"], ["מיונז", 2, "ליטר"], ["בצל", 0.5, "קג"]]
+};
+
+// ---------- month menu ----------
+const DAYS_T = { he: ["ראשון", "שני", "שלישי", "רביעי", "חמישי"], en: ["Sun", "Mon", "Tue", "Wed", "Thu"], ru: ["Вс", "Пн", "Вт", "Ср", "Чт"] };
+const dn = dow => DAYS_T[LANG][dow];
+const DISH_FIELDS = ["veg", "lettuce", "legume", "hot1", "hot2", "cold1", "cold2"];
+const SW_FIELDS = ["swp", "swv", "swc"];
+const FL = { veg: ["סלט ירקות", "Vegetable salad", "Овощной салат"], lettuce: ["סלט חסה", "Lettuce salad", "Салат из салата"], legume: ["סלט קטניה", "Legume salad", "Салат из бобовых"], hot1: ["חם 1", "Hot 1", "Горячее 1"], hot2: ["חם 2", "Hot 2", "Горячее 2"], cold1: ["קר 1", "Cold 1", "Холодное 1"], cold2: ["קר 2", "Cold 2", "Холодное 2"], swp: ["כריך חלבון", "Protein sandwich", "Сэндвич с белком"], swv: ["כריך טבעוני", "Vegan sandwich", "Веган-сэндвич"], swc: ["כריך גבינה", "Cheese sandwich", "Сэндвич с сыром"] };
+const fl = f => FL[f][LI()];
+const pad = n => String(n).padStart(2, "0");
+const isoOf = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+function buildMenu() {
+  const out = []; const base = new Date(S.start[0], S.start[1], S.start[2]);
+  for (let w = 0; w < 4; w++) for (let dow = 0; dow < 5; dow++) {
+    const d = new Date(base); d.setDate(base.getDate() + w * 7 + dow);
+    const i = w * 5 + dow; const pk = (arr, k) => arr[(i * 3 + k) % arr.length];
+    const day = { date: isoOf(d), dow, tue: dow === 2 };
+    if (!day.tue) {
+      day.veg = pk(BANK.veg, 0); day.lettuce = pk(BANK.lettuce, 0); day.legume = pk(BANK.legume, 0);
+      day.hot1 = pk(BANK.hot, 0); day.hot2 = pk(BANK.hot, 3); day.cold1 = pk(BANK.cold, 0); day.cold2 = pk(BANK.cold, 2);
+    }
+    day.swp = pk(BANK.sw.protein, 0); day.swv = pk(BANK.sw.vegan, 0); day.swc = pk(BANK.sw.cheese, 0);
+    out.push(day);
+  }
+  return out;
+}
+let MENU = buildMenu();
+let WASTE = {}; // { date: { field: { p: prepared, l: left } } }
+let DOCS = {}; // { date: [ { id, name, type, sup } ] }
+
+// ---------- saving (this device only, until Supabase) ----------
+const KEY = "demo-menu-stage3";
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ menu: MENU, prices: Object.fromEntries(Object.values(ITEMS).map(i => [i.n, i.p])), tree: TREE, diners: S.diners, cap: S.cap, name: S.name, waste: WASTE, docs: DOCS })); } catch (e) {}
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (!s) return;
+    if (s.menu) MENU = s.menu;
+    if (s.prices) Object.entries(s.prices).forEach(([n, p]) => { if (ITEMS[n]) ITEMS[n].p = p; });
+    if (s.tree) { Object.keys(TREE).forEach(k => delete TREE[k]); Object.assign(TREE, s.tree); }
+    if (s.waste) WASTE = s.waste;
+    if (s.docs) DOCS = s.docs;
+    if (s.diners) S.diners = s.diners; if (s.cap != null) S.cap = s.cap; if (s.name) S.name = s.name;
+  } catch (e) {}
+}
+load();
+
+// ---------- costing ----------
+const nis = v => v == null ? "—" : num(Math.round(v)) + " ₪";
+const short = iso => { const [y, m, d] = iso.split("-"); return +d + "." + +m; };
+const scale = () => S.diners / 300;
+function treeCost(name) {
+  const t = TREE[name]; if (!t) return null;
+  return t.reduce((a, [i, q]) => a + (ITEMS[i] ? ITEMS[i].p * q * scale() : 0), 0);
+}
+const dayCost = day => DISH_FIELDS.reduce((a, f) => a + (treeCost(day[f]) || 0), 0);
+const dishOpts = (arr, cur) => arr.map(x => `<option value="${esc(x)}"${x === cur ? " selected" : ""}>${esc(nm(x))}</option>`).join("") + (arr.includes(cur) || !cur ? "" : `<option value="${esc(cur)}" selected>${esc(nm(cur))}</option>`);
+const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+// ---------- views ----------
+const VIEWS = () => [["menu", tx("תפריט חודשי", "Monthly menu", "Меню на месяц")], ["work", tx("יום עבודה", "Work day", "Рабочий день")], ["catalog", tx("קטלוג מוצרים", "Product catalog", "Каталог продуктов")], ["bank", tx("בנק מנות", "Dish bank", "Банк блюд")], ["tree", tx("עצי מוצר", "Product trees", "Техкарты")], ["feedback", tx("משוב", "Feedback", "Отзыв")], ["settings", tx("הגדרות", "Settings", "Настройки")]];
+let view = "menu", treeDish = "שקשוקה", subTab = "prep", dayDate = MENU[0].date;
+function nav() {
+  document.getElementById("nav").innerHTML = VIEWS().map(([k, n]) => `<button data-v="${k}" aria-pressed="${view === k}">${n}</button>`).join("");
+}
+function chrome() {
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === "he" ? "rtl" : "ltr"; document.documentElement.dataset.skin = SKIN;
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = SKIN === "dark" ? "#0e1311" : SKIN === "fc" ? "#1e6b47" : "#2f6b4f";
+  const title = tx("דמו – לוח תפריט ועלויות למטבח", "Demo – kitchen menu & cost board", "Демо – меню и себестоимость для кухни");
+  document.title = title; document.getElementById("ttl").textContent = title;
+  document.getElementById("subt").innerHTML = tx("מסעדה בדויה: ", "Fictional restaurant: ", "Вымышленный ресторан: ") + `<b id="sname">${esc(nm(S.name))}</b>. ` + tx("כל הנתונים כאן הם דוגמה בלבד. שינויים נשמרים במכשיר הזה.", "All data here is sample data only. Changes are saved on this device.", "Все данные здесь примерные. Изменения сохраняются на этом устройстве.");
+  document.getElementById("lbl-lang").textContent = tx("שפה", "Language", "Язык");
+  document.getElementById("lbl-skin").textContent = tx("עיצוב", "Design", "Дизайн");
+  document.getElementById("langSel").innerHTML = [["he", "עברית"], ["en", "English"], ["ru", "Русский"]].map(([k, n]) => `<option value="${k}"${k === LANG ? " selected" : ""}>${n}</option>`).join("");
+  document.getElementById("skinSel").innerHTML = [["classic", tx("קלאסי", "Classic", "Классика")], ["fc", "FC Lens"], ["dark", tx("כהה", "Dark", "Тёмная")]].map(([k, n]) => `<option value="${k}"${k === SKIN ? " selected" : ""}>${n}</option>`).join("");
+}
+function render() {
+  nav();
+  const m = document.getElementById("main");
+  m.innerHTML = view === "menu" ? viewMenu() : view === "work" ? viewWork() : view === "catalog" ? viewCatalog() : view === "bank" ? viewBank() : view === "tree" ? viewTree() : view === "feedback" ? viewFeedback() : viewSettings();
+}
+
+function viewMenu() {
+  const seen = {}; const rep = new Set();
+  MENU.forEach(d => DISH_FIELDS.forEach(f => { if (!d[f]) return; if (seen[d[f]]) rep.add(d.date); seen[d[f]] = 1; }));
+  const heads = [tx("תאריך", "Date", "Дата"), tx("יום", "Day", "День"), ...DISH_FIELDS.map(fl), ...SW_FIELDS.map(fl), tx("עלות", "Cost", "Себестоимость")];
+  const rows = MENU.map(d => {
+    const cls = rep.has(d.date) ? ' class="rep"' : "";
+    const swCells = SW_FIELDS.map(f => `<td><select class="dish" data-day="${d.date}" data-f="${f}">${dishOpts(POOL[f], d[f])}</select></td>`).join("");
+    if (d.tue) return `<tr${cls}><td>${short(d.date)}</td><td>${dn(d.dow)}</td><td colspan="7" class="note">${tx("יום כריכים בלבד", "Sandwiches only", "Только сэндвичи")}</td>${swCells}<td></td></tr>`;
+    const cells = DISH_FIELDS.map(f => `<td><select class="dish" data-day="${d.date}" data-f="${f}">${dishOpts(POOL[f], d[f])}</select></td>`).join("");
+    const cost = dayCost(d); const known = DISH_FIELDS.filter(f => TREE[d[f]]).length;
+    const costCell = known ? `<span class="big">${nis(cost)}</span>` + (known < 7 ? ` <span class="tag warn">${tx("חלקי", "Partial", "Частично")}</span>` : "") : `<span class="tag warn">${tx("לא הוגדר", "Not set", "Не задано")}</span>`;
+    return `<tr${cls}><td>${short(d.date)}</td><td>${dn(d.dow)}</td>${cells}${swCells}<td class="num">${costCell}</td></tr>`;
+  }).join("");
+  const mob = MENU.map(d => {
+    const cls = rep.has(d.date) ? ' rep' : '';
+    const head = `<header><b>${dn(d.dow)} ${short(d.date)}</b>${d.tue ? `<span class='note'>${tx('כריכים בלבד', 'Sandwiches only', 'Только сэндвичи')}</span>` : `<span class='big'>${nis(dayCost(d))}</span>`}</header>`;
+    const fld = f => `<div class='mf'><label>${fl(f)}</label><select class='dish' data-day='${d.date}' data-f='${f}'>${dishOpts(POOL[f], d[f])}</select></div>`;
+    const fields = d.tue ? '' : DISH_FIELDS.map(fld).join('');
+    return `<div class='mday${cls}'>${head}${fields}${SW_FIELDS.map(fld).join('')}</div>`;
+  }).join('');
+  const note = tx(`ינואר 2027 · ${S.diners} סועדים · תקרה יומית ${nis(S.cap)} · שורה כתומה = מנה שחוזרת באותו חודש · בחרו מנה מהבנק בכל תא`, `January 2027 · ${S.diners} diners · daily cap ${nis(S.cap)} · orange row = dish repeated this month · pick a dish from the bank in each cell`, `Январь 2027 · ${S.diners} гостей · дневной лимит ${nis(S.cap)} · оранжевая строка = блюдо повторяется в месяце · выберите блюдо из банка в каждой ячейке`);
+  return `<section class="panel">
+    <p class="note">${note}</p>
+    <div class='desk'><table><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr>${rows}</table></div><div class='mob'>${mob}</div>
+  </section>`;
+}
+
+// ----- day work: prep / orders / waste / print -----
+function dayObj(date) { return MENU.find(d => d.date === date) || MENU[0]; }
+function weekBlock(date) { const i = MENU.findIndex(d => d.date === date); const b = Math.floor(i / 5); return MENU.slice(b * 5, b * 5 + 5); }
+function dayDishes(d) { return DISH_FIELDS.filter(f => d[f] && TREE[d[f]]).map(f => ({ f, name: d[f] })); }
+
+function viewWork() {
+  const d = dayObj(dayDate);
+  const opts = MENU.map(x => `<option value="${x.date}"${x.date === d.date ? " selected" : ""}>${dn(x.dow)} ${short(x.date)}${x.tue ? " " + tx("(כריכים)", "(sandwiches)", "(сэндвичи)") : ""}</option>`).join("");
+  const tabs = [["prep", tx("הכנות", "Prep", "Заготовки")], ["order", tx("הזמנות", "Orders", "Заказы")], ["waste", tx("פחת", "Waste", "Потери")], ["docs", tx("תעודות", "Documents", "Документы")], ["print", tx("הדפסה ו-Word", "Print & Word", "Печать и Word")]]
+    .map(([k, n]) => `<button class="btn${subTab === k ? " primary" : ""}" data-sub="${k}">${n}</button>`).join(" ");
+  const body = subTab === "prep" ? prepHtml(d) : subTab === "order" ? orderHtml(d) : subTab === "waste" ? wasteHtml(d) : subTab === "docs" ? docsHtml(d) : printHtml(d);
+  return `<section class="panel"><div class="row"><label>${tx("יום:", "Day:", "День:")} <select id="dayPick">${opts}</select></label>${tabs}</div></section>
+    <section class="panel">${body}</section>`;
+}
+
+function prepHtml(d) {
+  if (d.tue) return `<p class="note">${tx("ביום שלישי אין הכנות מנות, רק כריכים.", "On Tuesday there is no dish prep, sandwiches only.", "По вторникам заготовок блюд нет, только сэндвичи.")}</p>`;
+  const list = dayDishes(d);
+  if (!list.length) return `<p class="note">${tx('אין עצי מוצר למנות של היום. הגדירו בעמוד "עצי מוצר".', 'No product trees for today\'s dishes. Set them up on the "Product trees" page.', "Нет техкарт для блюд дня. Создайте их на странице «Техкарты».")}</p>`;
+  return list.map(({ f, name }) => {
+    const rows = TREE[name].map(([i, q, u]) => `<tr><td><input type="checkbox" aria-label="${esc(nm(i))}"></td><td>${esc(nm(i))}</td><td class="num">${num(q * scale(), { maximumFractionDigits: 2 })}</td><td>${esc(nm(u))}</td></tr>`).join("");
+    return `<div class="pb"><h3>${fl(f)} – ${esc(nm(name))}</h3><table><tr><th>✓</th><th>${tx("רכיב", "Ingredient", "Продукт")}</th><th>${tx(`כמות ל-${S.diners} סועדים`, `Qty for ${S.diners} diners`, `Кол-во на ${S.diners} гостей`)}</th><th>${tx("יחידה", "Unit", "Ед.")}</th></tr>${rows}</table></div>`;
+  }).join("");
+}
+
+function orderRows(d) {
+  const agg = {};
+  dayDishes(d).forEach(({ name }) => TREE[name].forEach(([i, q]) => { agg[i] = (agg[i] || 0) + q * scale(); }));
+  return Object.entries(agg).map(([i, q]) => ({ i, q, u: ITEMS[i] ? ITEMS[i].u : "", p: ITEMS[i] ? ITEMS[i].p : 0, t: (ITEMS[i] ? ITEMS[i].p : 0) * q }))
+    .sort((a, b) => a.i.localeCompare(b.i, "he"));
+}
+function orderHtml(d) {
+  if (d.tue) return `<p class="note">${tx("ביום שלישי אין הזמנות מנות, רק כריכים.", "On Tuesday there are no dish orders, sandwiches only.", "По вторникам заказов блюд нет, только сэндвичи.")}</p>`;
+  const rows = orderRows(d);
+  if (!rows.length) return `<p class="note">${tx("אין מוצרים להזמנה. הגדירו עצי מוצר למנות היום.", "No products to order. Set up product trees for today's dishes.", "Нет продуктов для заказа. Создайте техкарты для блюд дня.")}</p>`;
+  const total = rows.reduce((a, r) => a + r.t, 0);
+  return `<table><tr><th>${tx("מוצר", "Product", "Продукт")}</th><th>${tx("כמות", "Qty", "Кол-во")}</th><th>${tx("יחידה", "Unit", "Ед.")}</th><th>${tx("מחיר ליחידה", "Unit price", "Цена за ед.")}</th><th>${tx('סה"כ', "Total", "Итого")}</th></tr>
+    ${rows.map(r => `<tr><td>${esc(nm(r.i))}</td><td class="num">${num(r.q, { maximumFractionDigits: 2 })}</td><td>${esc(nm(r.u))}</td><td class="num">${num(r.p)} ₪</td><td class="num">${nis(r.t)}</td></tr>`).join("")}
+    <tr class="sum"><td colspan="4">${tx('סה"כ להזמנה', "Order total", "Итого к заказу")}</td><td class="num">${nis(total)}</td></tr></table>`;
+}
+
+function wasteVal(date, f) {
+  const d = dayObj(date); const w = (WASTE[date] || {})[f] || {};
+  const cost = treeCost(d[f]); if (cost == null || !(w.p > 0)) return null;
+  return cost * Math.min(1, (w.l || 0) / w.p);
+}
+function wasteHtml(d) {
+  if (d.tue) return `<p class="note">${tx("ביום שלישי אין פחת מנות, רק כריכים.", "On Tuesday there is no dish waste, sandwiches only.", "По вторникам потерь блюд нет, только сэндвичи.")}</p>`;
+  const rows = DISH_FIELDS.filter(f => d[f]).map(f => {
+    const w = (WASTE[d.date] || {})[f] || {}; const cost = treeCost(d[f]); const v = wasteVal(d.date, f);
+    return `<tr><td>${fl(f)}<br><small>${esc(nm(d[f]))}</small></td><td class="num">${cost == null ? `<span class="tag warn">${tx("אין עץ", "No tree", "Нет техкарты")}</span>` : nis(cost)}</td>
+      <td><input class="num" data-wd="${d.date}" data-wf="${f}" data-wk="p" value="${w.p ?? ""}" inputmode="decimal" placeholder="${tx("מנות", "portions", "порций")}"></td>
+      <td><input class="num" data-wd="${d.date}" data-wf="${f}" data-wk="l" value="${w.l ?? ""}" inputmode="decimal" placeholder="${tx("מנות", "portions", "порций")}"></td>
+      <td class="num">${v == null ? "—" : nis(v)}</td></tr>`;
+  }).join("");
+  const block = weekBlock(d.date);
+  let wk = 0; const perDish = {};
+  block.forEach(x => DISH_FIELDS.forEach(f => { const v = wasteVal(x.date, f); if (v != null) { wk += v; const k = f + "::" + x[f]; perDish[k] = (perDish[k] || 0) + v; } }));
+  const top = Object.entries(perDish).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const range = `${short(block[0].date)} – ${short(block[block.length - 1].date)}`;
+  return `<p class="note">${tx("הכניסו כמה מנות הוכנו וכמה נשארו. שווי הפחת = עלות המנה × החלק שנשאר.", "Enter how many portions were made and how many were left. Waste value = dish cost × share left.", "Введите, сколько порций приготовлено и сколько осталось. Стоимость потерь = себестоимость блюда × доля остатка.")}</p>
+    <table><tr><th>${tx("מנה", "Dish", "Блюдо")}</th><th>${tx("עלות המנה", "Dish cost", "Себестоимость")}</th><th>${tx("הוכנו (מנות)", "Made (portions)", "Приготовлено (порций)")}</th><th>${tx("נשארו (מנות)", "Left (portions)", "Осталось (порций)")}</th><th>${tx("שווי פחת", "Waste value", "Стоимость потерь")}</th></tr>${rows}
+    <tr class="sum"><td colspan="4">${tx("פחת היום", "Waste today", "Потери за день")}</td><td class="num">${nis(DISH_FIELDS.reduce((a, f) => a + (wasteVal(d.date, f) || 0), 0))}</td></tr></table>
+    <h3>${tx(`דוח פחת לשבוע (ימי ${range})`, `Weekly waste report (${range})`, `Отчёт о потерях за неделю (${range})`)}</h3>
+    <p class="big">${nis(wk)}</p>
+    ${top.length ? `<table><tr><th>${tx("המנות עם הפחת הגבוה", "Dishes with highest waste", "Блюда с наибольшими потерями")}</th><th>${tx("שווי", "Value", "Сумма")}</th></tr>${top.map(([k, v]) => { const [ff, nh] = k.split("::"); return `<tr><td>${esc(fl(ff))} – ${esc(nm(nh))}</td><td class="num">${nis(v)}</td></tr>`; }).join("")}</table>` : `<p class="note">${tx("עוד לא הוזן פחת לשבוע הזה.", "No waste entered for this week yet.", "За эту неделю потери ещё не внесены.")}</p>`}`;
+}
+
+function printHtml(d) {
+  const block = weekBlock(d.date);
+  const range = `${short(block[0].date)} – ${short(block[block.length - 1].date)}`;
+  return `<div class="grid">
+    <div class="card"><h3>${tx("תפריט יומי", "Daily menu", "Меню на день")}</h3><p class="note">${dn(d.dow)} ${short(d.date)}</p><button class="btn primary" data-pr="menu">${tx("הדפסה (A4)", "Print (A4)", "Печать (A4)")}</button></div>
+    <div class="card"><h3>${tx("הכנות", "Prep", "Заготовки")}</h3><p class="note">${tx("דף הכנות ליום הנבחר", "Prep sheet for the selected day", "Лист заготовок на выбранный день")}</p><button class="btn primary" data-pr="prep">${tx("הדפסה (A4)", "Print (A4)", "Печать (A4)")}</button></div>
+    <div class="card"><h3>${tx("הזמנות", "Orders", "Заказы")}</h3><p class="note">${tx("טופס הזמנה ליום הנבחר", "Order form for the selected day", "Форма заказа на выбранный день")}</p><button class="btn primary" data-pr="order">${tx("הדפסה (A4)", "Print (A4)", "Печать (A4)")}</button></div>
+    <div class="card"><h3>${tx("כריכים – Word", "Sandwiches – Word", "Сэндвичи – Word")}</h3><p class="note">${tx("שבוע של היום: ", "Week of the day: ", "Неделя выбранного дня: ")}${range}</p>
+      <button class="btn primary" data-docx="week">${tx("הורדת Word לשבוע", "Download week as Word", "Скачать неделю в Word")}</button> <button class="btn" data-docx="month">${tx("הורדת Word לחודש", "Download month as Word", "Скачать месяц в Word")}</button></div>
+  </div>`;
+}
+
+// ---------- printing (browser print) ----------
+function printDoc(html) { document.getElementById("print-area").innerHTML = html; window.print(); }
+function printMenu(d) {
+  const lines = DISH_FIELDS.filter(f => d[f]).map(f => `<tr><td>${fl(f)}</td><td>${esc(nm(d[f]))}</td></tr>`).join("");
+  const sw = SW_FIELDS.map(f => `<tr><td>${fl(f)}</td><td>${esc(nm(d[f]))}</td></tr>`).join("");
+  return `<h2>${esc(nm(S.name))} – ${tx("תפריט ארוחת בוקר", "Breakfast menu", "Меню завтрака")}</h2><p>${dn(d.dow)} ${short(d.date)}</p><table>${lines}${sw}</table>`;
+}
+function printPrep(d) {
+  return `<h2>${esc(nm(S.name))} – ${tx("הכנות ליום", "Prep for", "Заготовки на")} ${dn(d.dow)} ${short(d.date)}</h2>` + prepHtml(d).replace(/<input[^>]*>/g, "☐");
+}
+function printOrder(d) {
+  return `<h2>${esc(nm(S.name))} – ${tx("הזמנה ליום", "Order for", "Заказ на")} ${dn(d.dow)} ${short(d.date)}</h2>` + orderHtml(d);
+}
+
+// ---------- Word (sandwiches) ----------
+function wp(t, b) {
+  const rtl = LANG === "he";
+  const ppr = rtl ? `<w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr>` : "";
+  const rpr = `<w:rPr>${b ? "<w:b/>" : ""}${rtl ? "<w:rtl/>" : ""}<w:sz w:val="24"/></w:rPr>`;
+  return `<w:p>${ppr}<w:r>${rpr}<w:t xml:space="preserve">${esc(t)}</w:t></w:r></w:p>`;
+}
+function wc(t, b) { return `<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr>${wp(t, b)}</w:tc>`; }
+async function makeDocx(title, rows) {
+  if (!window.JSZip) { alert(tx("ספריית Word לא נטענה. התחברו לאינטרנט ונסו שוב.", "The Word library did not load. Go online and try again.", "Библиотека Word не загрузилась. Подключитесь к интернету и попробуйте снова.")); return; }
+  const B = ["top", "left", "bottom", "right", "insideH", "insideV"].map(s => `<w:${s} w:val="single" w:sz="4" w:color="999999"/>`).join("");
+  const bidi = LANG === "he" ? "<w:bidiVisual/>" : "";
+  const tbl = `<w:tbl><w:tblPr>${bidi}<w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${B}</w:tblBorders></w:tblPr>`
+    + `<w:tr>${wc(tx("תאריך", "Date", "Дата"), true)}${wc(fl("swp"), true)}${wc(fl("swv"), true)}${wc(fl("swc"), true)}</w:tr>`
+    + rows.map(r => `<w:tr>${wc(r.date)}${wc(r.swp)}${wc(r.swv)}${wc(r.swc)}</w:tr>`).join("") + `</w:tbl>`;
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${wp(title, true)}${tbl}<w:sectPr/></w:body></w:document>`;
+  const z = new JSZip();
+  z.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
+  z.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+  z.file("word/document.xml", doc);
+  const data = await z.generateAsync({ type: "arraybuffer" });
+  const dl = await claude.use("downloads");
+  if (!dl) { alert(tx("ההורדה לא זמינה כאן.", "Download is not available here.", "Скачивание здесь недоступно.")); return; }
+  try { await dl.save({ filename: title + ".docx", data }); }
+  catch (err) { if (!(err && err.code === "declined")) alert(tx("ההורדה לא הצליחה.", "Download failed.", "Не удалось скачать.")); }
+}
+
+// ----- invoices and delivery notes -----
+async function uploadDocs(files, date) {
+  const as = await claude.use("assets");
+  if (!as) { alert(tx("העלאת תעודות תיפתח באפליקציה אחרי החיבור למסד הנתונים (Supabase).", "Document upload opens in the app once the database (Supabase) is connected.", "Загрузка документов заработает в приложении после подключения базы данных (Supabase).")); return; }
+  DOCS[date] = DOCS[date] || [];
+  for (const f of files) {
+    try { const r = await as.upload(f); DOCS[date].push({ id: r.id, name: f.name, type: r.contentType || f.type, sup: "" }); }
+    catch (err) { alert(tx("העלאת " + f.name + " נכשלה", "Upload of " + f.name + " failed", "Не удалось загрузить " + f.name)); }
+  }
+  save(); render();
+}
+function docsHtml(d) {
+  const list = DOCS[d.date] || [];
+  const cards = list.map((x, ix) => {
+    const isImg = /^image\//.test(x.type);
+    const prev = isImg ? `<img src="/_blob/${esc(x.id)}" alt="${esc(x.name)}" style="width:100%;max-height:160px;object-fit:contain;border:1px solid var(--line);border-radius:6px">` : `<div class="note">${tx("קובץ PDF", "PDF file", "Файл PDF")}</div>`;
+    const opts = ["", ...SUPS].map(s => `<option value="${esc(s)}"${s === (x.sup || "") ? " selected" : ""}>${s ? esc(nm(s)) : tx("ספק?", "Supplier?", "Поставщик?")}</option>`).join("");
+    return `<div class="card"><a href="/_blob/${esc(x.id)}" target="_blank" rel="noopener">${prev}</a><p class="note">${esc(x.name)}</p>
+      <div class="row"><select data-docsup="${ix}" data-docday="${d.date}">${opts}</select><button class="btn del" data-deldoc="${ix}" data-docday="${d.date}">${tx("מחיקה", "Delete", "Удалить")}</button></div></div>`;
+  }).join("");
+  return `<p class="note">${tx("מעלים צילום של תעודה או חשבונית ליום הנבחר. אפשר כמה קבצים בבת אחת.", "Upload a photo of a delivery note or invoice for the selected day. Several files at once is fine.", "Загрузите фото накладной или счёта за выбранный день. Можно несколько файлов сразу.")}</p>
+  <div class="row"><input type="file" id="docfile" accept="image/*,application/pdf" multiple data-docday="${d.date}"></div>
+  ${list.length ? `<div class="grid">${cards}</div>` : `<p class="note">${tx("עוד לא הועלו תעודות ליום הזה.", "No documents uploaded for this day yet.", "За этот день документы ещё не загружены.")}</p>`}`;
+}
+
+// ---------- other views ----------
+function viewCatalog() {
+  const all = Object.values(ITEMS);
+  const rows = all.map(i => `<tr><td>${esc(nm(i.n))}</td><td>${esc(nm(i.c))}</td><td>${esc(nm(i.u))}</td><td><input class="num" data-price="${esc(i.n)}" value="${i.p}" inputmode="decimal"> ₪</td></tr>`).join("");
+  return `<section class="panel"><p class="note">${tx(`${all.length} מוצרים · שינוי מחיר כאן מתעדכן בכל העלויות והעצים`, `${all.length} products · price changes here update all costs and trees`, `${all.length} продуктов · изменение цены здесь обновляет все себестоимости и техкарты`)}</p>
+  <table><tr><th>${tx("מוצר", "Product", "Продукт")}</th><th>${tx("קטגוריה", "Category", "Категория")}</th><th>${tx("יחידה", "Unit", "Ед.")}</th><th>${tx('מחיר ליחידה (לפני מע"מ)', "Unit price (ex VAT)", "Цена за ед. (без НДС)")}</th></tr>${rows}</table></section>`;
+}
+function viewBank() {
+  const groups = [[tx("מנות חמות", "Hot dishes", "Горячие блюда"), BANK.hot], [tx("מנות קרות", "Cold dishes", "Холодные блюда"), BANK.cold], [tx("סלטי ירקות", "Vegetable salads", "Овощные салаты"), BANK.veg], [tx("סלטי חסה", "Lettuce salads", "Салаты из салата"), BANK.lettuce], [tx("קטניה ודגנים", "Legumes & grains", "Бобовые и крупы"), BANK.legume], [tx("כריכים – חלבון", "Sandwiches – protein", "Сэндвичи – белок"), BANK.sw.protein], [tx("כריכים – טבעוני", "Sandwiches – vegan", "Сэндвичи – веган"), BANK.sw.vegan], [tx("כריכים – גבינה", "Sandwiches – cheese", "Сэндвичи – сыр"), BANK.sw.cheese]];
+  return `<section class="grid">${groups.map(([t, arr]) => `<div class="card"><h3>${t} · ${arr.length}</h3><ul>${arr.map(x => `<li>${esc(nm(x))}${TREE[x] ? ` <span class="tag">${tx("עץ מוצר", "Tree", "Техкарта")}</span>` : ""}</li>`).join("")}</ul></div>`).join("")}</section>`;
+}
+function viewTree() {
+  const all = [...BANK.hot, ...BANK.cold, ...BANK.veg, ...BANK.lettuce, ...BANK.legume];
+  const pick = `<label>${tx("בחירת מנה:", "Choose dish:", "Выберите блюдо:")} <select id="treepick">${dishOpts(all, treeDish)}</select></label>`;
+  const t = TREE[treeDish];
+  const itemOpts = Object.keys(ITEMS).map(n => `<option value="${esc(n)}">${esc(nm(n))}</option>`).join("");
+  let body;
+  if (!t) body = `<p class="note">${tx(`עץ המוצר של "${esc(nm(treeDish))}" עוד לא הוגדר.`, `The product tree for "${esc(nm(treeDish))}" is not set yet.`, `Техкарта «${esc(nm(treeDish))}» ещё не создана.`)}</p><button class="btn primary" data-mk="${esc(treeDish)}">${tx("יצירת עץ מוצר ריק", "Create empty tree", "Создать пустую техкарту")}</button>`;
+  else {
+    let total = 0;
+    const rows = t.map(([i, q, u], idx) => { const it = ITEMS[i]; const cost = it ? it.p * q * scale() : 0; total += cost;
+      return `<tr><td>${esc(nm(i))}</td><td><input class="num" data-tq="${idx}" value="${q}" inputmode="decimal"> ${esc(nm(u))}</td><td class="num">${num(q * scale(), { maximumFractionDigits: 2 })} ${esc(nm(u))}</td><td class="num">${it ? num(it.p) + " ₪" : "—"}</td><td class="num">${nis(cost)}</td><td><button class="btn del" data-tdel="${idx}">${tx("הסרה", "Remove", "Убрать")}</button></td></tr>`; }).join("");
+    body = `<p class="note">${tx(`הכמויות בעמודה הראשונה הן ל-300 סועדים. העמודה השנייה מחושבת לפי ${S.diners} סועדים.`, `Quantities in the first column are for 300 diners. The second column is scaled to ${S.diners} diners.`, `Количества в первом столбце рассчитаны на 300 гостей. Второй столбец пересчитан на ${S.diners} гостей.`)}</p>
+    <table><tr><th>${tx("רכיב", "Ingredient", "Продукт")}</th><th>${tx("כמות (ל-300)", "Qty (for 300)", "Кол-во (на 300)")}</th><th>${tx("כמות לסועדים שהוגדרו", `Qty for ${S.diners} diners`, `Кол-во на ${S.diners} гостей`)}</th><th>${tx("מחיר ליחידה", "Unit price", "Цена за ед.")}</th><th>${tx("עלות", "Cost", "Стоимость")}</th><th></th></tr>${rows}
+    <tr class="sum"><td colspan="4">${tx('סה"כ למנה', "Dish total", "Итого за блюдо")}</td><td class="num">${nis(total)}</td><td></td></tr></table>
+    <p class="note">${tx("לסועד:", "Per diner:", "На гостя:")} ${(total / S.diners).toFixed(2)} ₪</p>
+    <div class="row"><select id="addItem"><option value="">${tx("בחרו רכיב", "Choose ingredient", "Выберите продукт")}</option>${itemOpts}</select><input class="num" id="addQ" placeholder="${tx("כמות", "Qty", "Кол-во")}" inputmode="decimal"><button class="btn primary" data-add="1">${tx("הוספה", "Add", "Добавить")}</button></div>`;
+  }
+  return `<section class="panel">${pick}</section><section class="panel">${body}</section>`;
+}
+function viewSettings() {
+  return `<section class="panel">
+    <p class="row"><label>${tx("שם המטבח:", "Kitchen name:", "Название кухни:")} <input id="s-name" value="${esc(S.name)}"></label></p>
+    <p class="row"><label>${tx("מספר סועדים:", "Number of diners:", "Количество гостей:")} <input class="num" id="s-diners" value="${S.diners}" inputmode="numeric"></label></p>
+    <p class="row"><label>${tx("תקרת עלות יומית (₪):", "Daily cost cap (₪):", "Дневной лимит себестоимости (₪):")} <input class="num" id="s-cap" value="${S.cap}" inputmode="numeric"></label></p>
+    <p class="row"><button class="btn" id="reset">${tx("איפוס לנתוני הדוגמה", "Reset to sample data", "Сбросить к примерным данным")}</button></p>
+    <p class="note">${tx("השינויים נשמרים רק במכשיר הזה. סנכרון בין מכשירים יגיע עם Supabase.", "Changes are saved on this device only. Sync between devices comes with Supabase.", "Изменения сохраняются только на этом устройстве. Синхронизация появится вместе с Supabase.")}</p>
+  </section>`;
+}
+
+// ---------- feedback questions for chefs ----------
+const FB_Q = [
+  ["על יום העבודה", "איך נראה אצלכם יום עבודה רגיל, מההזמנה הראשונה ועד הסגירה?", "מה הייתם מדלגים עליו בדמו, ומה חסר לכם?", "איך אתם יודעים היום כמה להכין של כל מנה? מה הייתם רוצים שיחשב לכם?", "איפה נתקעתם כשניסיתם להבין איך עובדים עם הדף?"],
+  ["על התפריט והמנות", "כמה עמדות יש לכם, ואיך הייתם קוראים להן?", "האם התפריט שלכם משתנה כל יום, כל שבוע או כל חודש?", "איך אתם מוסיפים מנה חדשה היום, ומי מחליט על זה?", "האם מידע על אלרגנים או על מנות צמחוניות וטבעוניות חשוב לכם?"],
+  ["על עלויות ומחירים", "איך אתם מחשבים היום עלות למנה? עם אקסל, בראש, או עם מערכת?", "כמה פעמים בחודש המחירים של הספקים משתנים?", "האם שווי הפחת מספיק לכם, או שאתם צריכים פירוט אחר?"],
+  ["על תעודות ושיתוף", "איך אתם מקבלים היום תעודות משלוח וחשבוניות? בנייר, בוואטסאפ, במייל?", "מי צריך לגשת לנתונים: השף, המנהל, החשבונאי?"],
+  ["על המחיר והמכירה", "כמה הייתם מוכנים לשלם על כלי כזה, ומה הייתם משלמים עליו בפועל?", "האם אתם מוכנים לשלם על הכלי גם אם הוא לא מחליף לגמרי את הטבלאות שלכם?"]
+];
+let FB = {}; try { FB = JSON.parse(localStorage.getItem("demo-feedback") || "{}") || {}; } catch (e) { FB = {}; }
+let FB_DB = null, FB_USER = null, FB_SENT = false;
+function fbStatusText() { return FB_SENT ? tx("התשובות נשלחו אליי.", "Answers sent.", "Ответы отправлены.") : tx("התשובות נשמרו במכשיר בלבד. הורידו את הקובץ ושלחו לי.", "Answers saved on this device only. Download the file and send it.", "Ответы сохранены только на этом устройстве. Скачайте файл и отправьте."); }
+function updateFBStatus() { const el = document.getElementById("fb-status"); if (el) el.textContent = fbStatusText(); }
+function saveFB() { try { localStorage.setItem("demo-feedback", JSON.stringify(FB)); } catch (e) {} sendFB(); }
+async function fbConnect() { if (!FB_DB) FB_DB = await claude.use("db"); if (!FB_USER) FB_USER = await claude.use("user"); return !!(FB_DB && FB_USER); }
+async function sendFB() {
+  try {
+    if (!(await fbConnect())) { FB_SENT = false; updateFBStatus(); return; }
+    await FB_DB.doc("feedback/" + (await FB_USER.id())).set({ name: FB.name || "", answers: FB, updated: new Date().toISOString() });
+    FB_SENT = true;
+  } catch (err) { FB_SENT = false; }
+  updateFBStatus();
+}
+async function loadFBRemote() {
+  try {
+    if (!(await fbConnect())) return;
+    const s = await FB_DB.doc("feedback/" + (await FB_USER.id())).get();
+    const data = s && (typeof s.data === "function" ? s.data() : s);
+    if (data && data.answers) { FB = Object.assign({}, data.answers, FB); if (!FB.name && data.name) FB.name = data.name; FB_SENT = true; try { localStorage.setItem("demo-feedback", JSON.stringify(FB)); } catch (e) {} }
+  } catch (e) {}
+}
+function viewFeedback() {
+  let k = 0;
+  const secs = FB_Q.map(sec => `<h3>${sec[0]}</h3>` + sec.slice(1).map(q => { const i = k++; return `<div class='mf'><label>${i + 1}. ${q}</label><textarea rows='2' style='width:100%' data-fb='${i}'>${esc(FB[i] || "")}</textarea></div>`; }).join("")).join("");
+  return `<section class='panel'>
+    <p class='note'>${tx("ענו בכל תיבה. בסוף לחצו על הורדת התשובות ושלחו את הקובץ.", "Answer in each box. At the end, press Download answers and send the file.", "Отвечайте в каждом поле. В конце нажмите «Скачать ответы» и отправьте файл.")}</p>
+    <div class='row'><label>${tx("שם וסוג העסק:", "Name and type of business:", "Название и тип бизнеса:")} <input id='fb-name' value='${esc(FB.name || "")}'></label></div>
+    ${secs}
+    <p class='note' id='fb-status'>${fbStatusText()}</p><div class='row'><button class='btn primary' data-fbdl='1'>${tx("הורדת התשובות", "Download answers", "Скачать ответы")}</button></div>
+  </section>`;
+}
+async function downloadFB() {
+  const lines = []; let k = 0;
+  FB_Q.forEach(sec => sec.slice(1).forEach(q => { lines.push((k + 1) + ". " + q); lines.push("   " + (FB[k] || "-")); lines.push(""); k++; }));
+  const text = "שם וסוג העסק: " + (FB.name || "") + "\n\n" + lines.join("\n");
+  const dl = await claude.use("downloads");
+  if (!dl) { alert("ההורדה לא זמינה כאן."); return; }
+  try { await dl.save({ filename: "משוב שפים.txt", data: new TextEncoder().encode(text).buffer }); }
+  catch (err) { if (!(err && err.code === "declined")) alert("ההורדה לא הצליחה."); }
+}
+
+// ---------- events (delegated) ----------
+const main = document.getElementById("main");
+document.getElementById("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; render(); window.scrollTo(0, 0); } });
+document.getElementById("uibar").addEventListener("change", e => {
+  if (e.target.id === "langSel") LANG = e.target.value;
+  if (e.target.id === "skinSel") SKIN = e.target.value;
+  saveUI(); chrome(); render();
+});
+main.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.fb != null) { FB[+el.dataset.fb] = el.value; saveFB(); return; }
+  if (el.id === "fb-name") { FB.name = el.value; saveFB(); return; }
+  if (el.id === "dayPick") { dayDate = el.value; render(); return; }
+  if (el.id === "docfile") { if (el.files && el.files.length) uploadDocs(el.files, el.dataset.docday); return; }
+  if (el.dataset.docsup != null) { const list = DOCS[el.dataset.docday] || []; if (list[+el.dataset.docsup]) { list[+el.dataset.docsup].sup = el.value; save(); } return; }
+  if (el.dataset.wd) { const dt = el.dataset.wd, f = el.dataset.wf, k = el.dataset.wk;
+    WASTE[dt] = WASTE[dt] || {}; WASTE[dt][f] = WASTE[dt][f] || {};
+    const v = parseFloat(el.value); WASTE[dt][f][k] = isFinite(v) && v >= 0 ? v : undefined; save(); render(); return; }
+  if (el.dataset.day) { const d = MENU.find(x => x.date === el.dataset.day); d[el.dataset.f] = el.value; save(); render(); return; }
+  if (el.dataset.price) { const v = parseFloat(el.value); if (isFinite(v) && v >= 0) { ITEMS[el.dataset.price].p = v; save(); } render(); return; }
+  if (el.dataset.tq != null) { const v = parseFloat(el.value); if (isFinite(v) && v > 0) { TREE[treeDish][+el.dataset.tq][1] = v; save(); } render(); return; }
+  if (el.id === "treepick") { treeDish = el.value; render(); return; }
+  if (el.id === "s-name") { S.name = el.value.trim() || S.name; save(); chrome(); return; }
+  if (el.id === "s-diners") { const v = parseInt(el.value, 10); if (v >= 20 && v <= 5000) { S.diners = v; save(); } render(); return; }
+  if (el.id === "s-cap") { const v = parseFloat(el.value); if (v >= 0) { S.cap = v; save(); } render(); return; }
+});
+main.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.fbdl) { downloadFB(); return; }
+  if (b.dataset.sub) { subTab = b.dataset.sub; render(); return; }
+  if (b.dataset.deldoc != null) { const dt = b.dataset.docday, ix = +b.dataset.deldoc; const item = (DOCS[dt] || [])[ix]; if (!item || !confirm(tx("למחוק את הקובץ?", "Delete this file?", "Удалить файл?"))) return;
+    claude.use("assets").then(as => as && as.delete(item.id)).catch(() => {});
+    DOCS[dt].splice(ix, 1); save(); render(); return; }
+  if (b.dataset.pr) { const d = dayObj(dayDate); const k = b.dataset.pr;
+    printDoc(k === "menu" ? printMenu(d) : k === "prep" ? printPrep(d) : printOrder(d)); return; }
+  if (b.dataset.docx) { const block = weekBlock(dayDate);
+    const days = b.dataset.docx === "week" ? block : MENU.filter(x => x.date.slice(0, 7) === dayDate.slice(0, 7));
+    const title = b.dataset.docx === "week" ? tx("כריכים לשבוע", "Sandwiches – week", "Сэндвичи – неделя") : tx("כריכים לחודש", "Sandwiches – month", "Сэндвичи – месяц");
+    makeDocx(title, days.map(x => ({ date: dn(x.dow) + " " + short(x.date), swp: nm(x.swp), swv: nm(x.swv), swc: nm(x.swc) }))); return; }
+  if (b.dataset.tdel != null) { TREE[treeDish].splice(+b.dataset.tdel, 1); save(); render(); return; }
+  if (b.dataset.mk) { TREE[b.dataset.mk] = []; save(); render(); return; }
+  if (b.dataset.add) { const n = document.getElementById("addItem").value; const q = parseFloat(document.getElementById("addQ").value);
+    if (!n) return; if (!(q > 0)) { alert(tx("כתבו כמות גדולה מאפס (ל-300 סועדים)", "Enter a quantity above zero (for 300 diners)", "Введите количество больше нуля (на 300 гостей)")); return; }
+    TREE[treeDish].push([n, q, ITEMS[n].u]); save(); render(); return; }
+  if (b.id === "reset") { if (!confirm(tx("לאפס את כל השינויים?", "Reset all changes?", "Сбросить все изменения?"))) return; try { localStorage.removeItem(KEY); } catch (err) {} location.reload(); }
+});
+chrome();
+render();
+loadFBRemote().then(() => { if (view === "feedback") render(); });
+
+// ---------- offline support: register the service worker ----------
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
