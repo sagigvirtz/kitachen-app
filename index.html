@@ -51,8 +51,13 @@ ul{margin:0;padding-inline-start:18px}
 .big{font-size:18px;font-weight:700}
 .mf{display:flex;flex-direction:column;gap:3px;margin:6px 0}
 .mf label{font-size:13px;color:var(--muted)}
-.mob{display:none}
-@media (max-width:720px){.desk{display:none}.mob{display:block}.mday{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px;margin-bottom:10px}.mday.rep{background:var(--warn-soft)}.mday>header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap}.mday .mf label{font-size:12px}.mday select.dish{width:100%;min-width:0}}
+.desk{display:none}
+.mday{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px;margin-bottom:10px}
+.mday.rep{background:var(--warn-soft)}
+.mday>header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap;font-size:16px}
+.mday .mfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 14px}
+.mday .mf label{font-size:12px}
+.mday select.dish{width:100%;min-width:0}
 #print-area{display:none}
 html[data-skin="fc"] th{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
 html[data-skin="fc"] .panel,html[data-skin="fc"] .card{border-radius:10px}
@@ -468,7 +473,7 @@ function viewMenu() {
     const head = `<header><b>${dn(d.dow)} ${short(d.date)}</b>${d.tue ? `<span class='note'>${tx('כריכים בלבד', 'Sandwiches only', 'Только сэндвичи')}</span>` : `<span class='big'>${nis(dayCost(d))}</span>`}</header>`;
     const fld = f => `<div class='mf'><label>${fl(f)}</label><select class='dish' data-day='${d.date}' data-f='${f}'>${dishOpts(POOL[f], d[f])}</select></div>`;
     const fields = d.tue ? '' : DISH_FIELDS.map(fld).join('');
-    return `<div class='mday${cls}'>${head}${fields}${SW_FIELDS.map(fld).join('')}</div>`;
+    return `<div class='mday${cls}'>${head}<div class='mfs'>${fields}${SW_FIELDS.map(fld).join('')}</div></div>`;
   }).join('');
   const note = tx(`ינואר 2027 · ${S.diners} סועדים · תקרה יומית ${nis(S.cap)} · שורה כתומה = מנה שחוזרת באותו חודש · בחרו מנה מהבנק בכל תא`, `January 2027 · ${S.diners} diners · daily cap ${nis(S.cap)} · orange row = dish repeated this month · pick a dish from the bank in each cell`, `Январь 2027 · ${S.diners} гостей · дневной лимит ${nis(S.cap)} · оранжевая строка = блюдо повторяется в месяце · выберите блюдо из банка в каждой ячейке`);
   return `<section class="panel">

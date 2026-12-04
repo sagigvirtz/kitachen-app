@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION after each upload so phones pick up the new files.
-const VERSION = "kitchen-v1";
+const VERSION = "kitchen-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)));
