@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>לוח תפריט ועלויות – דמו</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6b4f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="לוח מטבח">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=Rubik:wght@400;500;700&family=Heebo:wght@400;500;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --bg:#f2f4f0;--panel:#ffffff;--ink:#1c241f;--muted:#5d6a62;--line:#d9dfd8;
+  --herb:#2f6b4f;--herb-soft:#e3efe8;--tue:#eef0ea;--teal-bg:#c9f1ee;--teal-ink:#0b5f5a;--teal:#2bb3aa;--teal-soft:rgba(43,179,170,.14);--teal-line:rgba(43,179,170,.35);
+  --warn:#9a5b00;--warn-soft:#fbefd9;--bad:#a3271f;--bad-soft:#f8e1de;--ok:#2f6b4f;
+  --f-display:"Frank Ruhl Libre","David","Times New Roman",serif;
+  --f-body:"Assistant","Arial Hebrew","Segoe UI",Arial,sans-serif;
+  --f-num:inherit;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-skin="fc"]){
+  --bg:#141a16;--panel:#1c241f;--ink:#e7ece8;--muted:#9aa89f;--line:#2f3a33;
+  --herb:#7cc49d;--herb-soft:#22362b;--tue:#19201b;--teal-bg:#164a47;--teal-ink:#9ff0e8;--teal:#1f9a92;--teal-soft:rgba(64,200,190,.16);--teal-line:rgba(64,200,190,.4);
+  --warn:#f0b65a;--warn-soft:#3a2d16;--bad:#f08b80;--bad-soft:#3d1f1c;--ok:#7cc49d;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px}
+.wrap{margin:0 auto;padding-block:calc(20px + env(safe-area-inset-top,0px)) calc(48px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-size:30px;margin:0;line-height:1.1;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;position:relative}
+.views{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.views button{font:inherit;font-weight:600;border:0;background:none;color:var(--muted);padding:8px 14px;cursor:pointer}
+.views button[aria-pressed="true"]{background:var(--herb);color:var(--panel)}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+.weeklabel{font-family:var(--f-display);font-size:20px;min-width:0;text-align:center}
+:focus-visible{outline:2px solid var(--herb);outline-offset:2px}
+.langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:inherit;font-size:12px;font-weight:700;border:0;background:none;color:var(--muted);padding:6px 10px;cursor:pointer;letter-spacing:.03em}
+.langsw button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.skinbtn{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer}
+.skinpop{position:absolute;z-index:30;top:100%;inset-inline-start:0;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:10px;width:min(300px,calc(100vw - 32px));display:grid;gap:6px}
+.skinopt{font:inherit;text-align:start;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer}
+.skinopt[aria-pressed="true"]{border-color:var(--herb);box-shadow:inset 0 0 0 1px var(--herb)}
+.skinopt b{font-size:14px}.skinopt small{grid-column:2;color:var(--muted);font-size:12px}
+.skinsw{grid-row:span 2;display:flex;width:44px;height:30px;border-radius:7px;overflow:hidden;border:1px solid rgba(0,0,0,.1)}.skinsw i{flex:1}
+.summary{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;background:var(--herb-soft);color:var(--herb);font-variant-numeric:tabular-nums;border:0;font-family:inherit}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.solid{background:var(--herb);color:var(--panel)}
+.rbtn{cursor:pointer;border:1px solid transparent}.rbtn:hover{border-color:var(--teal)}
+.issues{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.issues li{color:var(--warn)}.issues li.bad{color:var(--bad)}
+.flagbtn{font:inherit;background:none;border:0;padding:0;color:inherit;cursor:pointer;text-align:start;text-decoration:underline dotted}
+.rules{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;max-width:760px}
+.rules h3{font-family:var(--f-display);font-size:19px;margin:0 0 6px}
+.rules ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.rules li{display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.45}
+.rmark{min-width:34px;text-align:center;font-size:12px;font-weight:700;border-radius:999px;padding:1px 6px}
+.rmark.ok{background:var(--teal-soft);color:var(--teal-ink)}.rmark.bad{background:var(--bad-soft);color:var(--bad)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
+@media (max-width:1100px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.board{grid-template-columns:minmax(0,1fr)}}
+.board.single{grid-template-columns:minmax(0,560px);justify-content:center}
+.board.plain{display:block}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.day.tue{background:var(--tue)}
+.day.today{border:2px solid var(--teal);box-shadow:0 0 0 3px var(--teal-bg)}
+.dayhead{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.daytop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.daybtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dayname{font-family:var(--f-display);font-size:19px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.dbadge{background:var(--teal-soft);color:var(--teal-ink);border:1px solid var(--teal-line);border-radius:8px;padding:4px 8px;min-width:36px;text-align:center;line-height:1;font-family:var(--f-body)}
+.dbadge b{display:block;font-size:20px;font-weight:700}.dbadge i{font-style:normal;font-size:11px;font-weight:600}
+.reltag{font-family:var(--f-body);font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;border:1px solid var(--teal);color:var(--teal-ink)}
+.reltag.now{background:var(--teal);border-color:var(--teal);color:#fff}
+.cost{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap;font-family:var(--f-num)}
+.cost.over{color:var(--bad)}
+button.cost{font:inherit;font-size:13px;font-weight:700;background:none;border:0;border-bottom:1px dashed currentColor;padding:0;cursor:pointer;color:inherit}
+button.cost.over{color:var(--bad)}
+.cbar{height:5px;border-radius:999px;background:var(--line);overflow:hidden}
+.cbar span{display:block;height:100%;border-radius:999px}
+.cbar.okb span{background:var(--teal)}.cbar.near span{background:var(--warn)}.cbar.over span{background:var(--bad)}
+.diners{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-weight:600}
+.diners input{font:inherit;width:6ch;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:center;font-variant-numeric:tabular-nums}
+.printbtn{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:none;color:var(--herb);border-radius:6px;padding:2px 8px;cursor:pointer}
+.printbtn.trbtn{color:#1d5fa8;border-color:#9cc0e8}
+.flags{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}.flags:empty{display:none}
+.pbtn{font:inherit;font-size:13px;border:0;cursor:pointer}
+.sect{padding:6px 12px 10px}
+.sect h3{margin:8px 0 2px;font-size:11px;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:start;padding:5px 0;border-top:1px dashed var(--line)}
+.row:first-of-type{border-top:0}
+.lab{font-size:12px;color:var(--muted);font-weight:600;padding-top:2px}
+.labbtn{font:inherit;font-size:12px;color:var(--teal-ink);font-weight:600;background:none;border:0;padding:2px 0 0;margin:0;text-align:start;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;line-height:1.3}
+.labbtn:hover{color:var(--herb);text-decoration-style:solid}
+.cell{font:inherit;text-align:start;background:none;border:0;color:inherit;padding:2px 4px;margin:-2px -4px;border-radius:6px;cursor:text;line-height:1.4;width:100%;min-height:24px}
+.cell:hover{background:var(--herb-soft)}
+.cell.empty{color:var(--muted);font-style:italic}
+.cell.dup{box-shadow:inset 0 0 0 1.5px var(--warn)}
+textarea{font:inherit;width:100%;min-height:64px;border:1.5px solid var(--herb);border-radius:6px;padding:6px;background:var(--bg);color:var(--ink);resize:vertical}
+.edit-actions{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.sugs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.sug{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:2px 8px;cursor:pointer;text-align:start}
+.sug:hover{border-color:var(--teal);background:var(--teal-soft)}
+.btn{font:inherit;font-size:13px;font-weight:600;border-radius:6px;padding:4px 12px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn.primary{background:var(--herb);border-color:var(--herb);color:var(--panel)}
+.btn.del{color:var(--bad);border-color:var(--bad)}
+.notice{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--muted)}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;font-weight:600;font-size:14px;z-index:80}
+.legend{font-size:13px;color:var(--muted);margin:0}
+.month{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.mhead{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;padding:0 4px}
+.mcell{font:inherit;text-align:start;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;min-height:120px;min-width:0;cursor:pointer}
+.mcell:hover{border-color:var(--herb)}
+.mcell.tue{background:var(--tue)}.mcell.blank{visibility:hidden}
+.mtop{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.mdate{font-family:var(--f-display);font-size:18px;font-weight:700}
+.mline{font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}.mline b{color:var(--muted);font-weight:600}
+.mflag{font-size:12px;font-weight:700;color:var(--warn)}.mflag.bad{color:var(--bad)}
+@media (max-width:760px){.month{grid-template-columns:minmax(0,1fr)}.mhead,.mcell.blank{display:none}.mcell{min-height:0}}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:10px;max-width:900px;margin:0 auto;width:100%;padding:28px max(20px,4vw);display:flex;flex-direction:column;gap:14px}
+.sheet h2{font-family:var(--f-display);font-size:30px;margin:0;text-align:center}
+.sheet .when{text-align:center;color:var(--muted);margin:-6px 0 4px;font-size:16px}
+.sheet h4{margin:10px 0 2px;font-family:var(--f-display);font-size:19px;color:var(--herb);border-bottom:1px solid var(--line);padding-bottom:4px}
+.sheet .it{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:3px 0;font-size:16px;line-height:1.45}
+.sheet .it span:first-child{color:var(--muted);font-weight:600}
+.sheetbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);justify-content:space-between;padding:8px 0;margin:-12px 0 0;border-bottom:1px solid var(--line)}
+.sheetnote{font-size:13px;color:var(--muted);text-align:center;margin:0}
+.ctotal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ftable-wrap{overflow-x:auto;margin:0 -4px}
+.ftable{width:100%;border-collapse:collapse;font-size:14px;line-height:1.4}
+.ftable th{text-align:start;font-weight:700;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line);padding:6px}
+.ftable td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
+.ftable td.q,.ftable td.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-family:var(--f-num)}
+.ftable td.q{font-weight:700}
+.ftable tr.dish td{background:var(--herb-soft);color:var(--herb);font-weight:700;font-family:var(--f-display);font-size:15px}
+.ftable tr.sub td{font-weight:700;border-bottom:1.5px solid var(--line)}
+.ftable input[type=checkbox]{width:18px;height:18px;accent-color:var(--herb)}
+.est{font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-inline-start:6px}
+.tinp{font:inherit;font-size:13px;width:7ch;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);direction:ltr;text-align:start;font-variant-numeric:tabular-nums}
+.tinp.w{width:100%;direction:inherit}
+.xbtn{font:inherit;font-size:12px;border:0;background:none;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:6px}
+.xbtn:hover{color:var(--bad);background:var(--bad-soft)}
+.addrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.addrow input,.addrow select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--panel);color:var(--ink);min-width:0;flex:1 1 180px}
+.bank2{display:flex;flex-direction:column;gap:14px;max-width:1000px;margin:0 auto;width:100%}
+.bsearch{font:inherit;font-size:16px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%}
+.btabs{display:flex;gap:6px;flex-wrap:wrap}
+.btab{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.btab[aria-selected="true"]{background:var(--teal-soft);border-color:var(--teal);color:var(--teal-ink)}
+.cnt{font-size:12px;font-weight:700;color:var(--muted)}
+.blist{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.brow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.brow:last-child{border-bottom:0}
+.btxt{font:inherit;font-size:15px;line-height:1.5;min-width:0;background:none;border:0;padding:0;color:inherit;cursor:pointer;text-align:start}
+.btxt:hover{color:var(--teal-ink);text-decoration:underline}
+.brow.used .btxt{color:var(--muted)}
+.bmeta{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.mini{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--muted);white-space:nowrap}
+.mini.on{border-color:var(--teal);color:var(--teal-ink)}
+@media (max-width:560px){.brow{flex-direction:column;align-items:stretch}.bmeta{justify-content:flex-end}}
+.dlgbg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;overflow-y:auto}
+.dlg{background:var(--panel);color:var(--ink);border-radius:14px;max-width:640px;width:100%;padding:18px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.2);margin-bottom:40px}
+.dlg h3{font-family:var(--f-display);margin:0;font-size:20px}
+.dlg .tsub{font-size:13px;color:var(--muted)}
+.docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:10px}
+.doccard{border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.doccard img{width:100%;height:150px;object-fit:cover;border-radius:6px;display:block}
+.docpdf{height:150px;display:grid;place-items:center;background:var(--herb-soft);color:var(--herb);font-weight:700;border-radius:6px}
+.docdrop{display:block;border:2px dashed var(--teal-line);border-radius:12px;padding:18px;text-align:center;color:var(--teal-ink);font-weight:700;cursor:pointer;background:var(--teal-soft)}
+.docdrop input{position:absolute;width:1px;height:1px;opacity:0}
+.fq{display:flex;flex-direction:column;gap:4px;margin:6px 0}.fq label{font-size:14px;color:var(--muted)}
+.fq textarea{min-height:52px;border-width:1px;border-color:var(--line)}
+.printbtn.wabtn{background:#25d366;border-color:#25d366;color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:3px 8px;border-radius:999px;text-decoration:none}
+.printbtn.imgbtn{color:#5b3fa0;border-color:#c3b4e6}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.btn.wa{background:#25d366;border-color:#25d366;color:#fff}
+.why{border:1px solid var(--warn);background:var(--warn-soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.why.bad{border-color:var(--bad);background:var(--bad-soft)}
+.why h4{margin:0!important;border:0!important;color:var(--ink)!important;padding:0!important}
+.why .ftable{background:var(--panel);border-radius:8px}
+.why .rsub{font-size:13px;font-weight:700;color:var(--muted);margin:0}
+.hint{font-size:12px;color:var(--teal-ink);margin-top:3px}
+.budget{display:flex;flex-direction:column;gap:10px}
+.bcard{border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.btitle{font-family:var(--f-display);font-size:18px;font-weight:700}
+.brow2{display:flex;justify-content:space-between;gap:12px;font-size:14px;align-items:center}.brow2 b{font-variant-numeric:tabular-nums;font-family:var(--f-num)}
+.brow2.ok b{color:var(--teal-ink)}.brow2.bad b{color:var(--bad)}.brow2.warn b{color:var(--warn)}
+.season{display:flex;flex-direction:column;gap:14px;max-width:1100px;margin:0 auto;width:100%}
+.smonths{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.smonths button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}
+.smonths button[aria-pressed="true"]{background:var(--herb);border-color:var(--herb);color:var(--panel);font-weight:700}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:10px}
+.scard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;background:var(--panel);min-width:0}
+.scard .stop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.scard b{font-size:16px;font-family:var(--f-display)}
+.stag{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap;background:var(--herb-soft);color:var(--herb)}
+.stag.start{background:var(--teal-soft);color:var(--teal-ink)}.stag.end{background:var(--warn-soft);color:var(--warn)}.stag.off{background:var(--bad-soft);color:var(--bad)}
+.smeta{font-size:12px;color:var(--muted);line-height:1.4}
+.sbar{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-top:2px}.sbar i{height:6px;border-radius:2px;background:var(--line)}.sbar i.on{background:var(--herb)}.sbar i.cur{outline:1.5px solid var(--ink);outline-offset:1px}
+.imgprev{max-width:100%;border:1px solid var(--line);border-radius:8px}
+#print-area{display:none}
+/* ---- skins ---- */
+:root[data-skin="market"]{--bg:#f6efe2;--panel:#fffaf1;--ink:#2b2a1f;--muted:#6f6852;--line:#e6dcc6;--herb:#3f5d2a;--herb-soft:#e7edd9;--tue:#f1e8d6;--teal-bg:#f6d9c6;--teal-ink:#9a4521;--teal:#c8643a;--teal-soft:rgba(200,100,58,.13);--teal-line:rgba(200,100,58,.35);--f-display:"Rubik","Assistant",Arial,sans-serif;--f-body:"Rubik","Assistant","Arial Hebrew",Arial,sans-serif}
+:root[data-skin="bistro"]{--bg:#faf8f4;--panel:#faf8f4;--ink:#161412;--muted:#6b645c;--line:#d8d1c6;--herb:#7a1f2b;--herb-soft:#f3e6e3;--tue:#f2eee7;--teal-bg:#efe1d6;--teal-ink:#7a1f2b;--teal:#7a1f2b;--teal-soft:rgba(122,31,43,.08);--teal-line:rgba(122,31,43,.3)}
+:root[data-skin="clean"]{--bg:#ffffff;--panel:#ffffff;--ink:#14181f;--muted:#5b6472;--line:#e3e6eb;--herb:#2457c5;--herb-soft:#eaf0fc;--tue:#f6f7f9;--teal-bg:#dfe8fb;--teal-ink:#1d469e;--teal:#2457c5;--teal-soft:rgba(36,87,197,.1);--teal-line:rgba(36,87,197,.3);--f-display:"Heebo","Arial Hebrew",Arial,sans-serif;--f-body:"Heebo","Arial Hebrew",Arial,sans-serif}
+:root[data-skin="fc"]{color-scheme:light;--bg:#eef2f0;--panel:#ffffff;--ink:#16201b;--muted:#5b6a63;--line:#d6dfda;--herb:#1e6b47;--herb-soft:#dcece3;--tue:#f6f8f7;--teal-bg:#dcece3;--teal-ink:#1e6b47;--teal:#1e6b47;--teal-soft:#dcece3;--teal-line:rgba(30,107,71,.35);--warn:#9a5b00;--warn-soft:#fbefd9;--bad:#b3261e;--bad-soft:#f9e1df;--f-display:"Barlow Condensed","Heebo","Arial Narrow",Arial,sans-serif;--f-body:"IBM Plex Sans","Heebo","Arial Hebrew",Arial,sans-serif;--f-num:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme: dark){
+ :root[data-skin="market"]:not([data-theme="light"]){--bg:#1d1b14;--panel:#26241b;--ink:#efe9da;--muted:#b0a78e;--line:#3b382b;--herb:#a9c98a;--herb-soft:#2e3a22;--tue:#22201a;--teal-bg:#4a2b1c;--teal-ink:#f2b08d;--teal:#d8794e;--teal-soft:rgba(216,121,78,.18);--teal-line:rgba(216,121,78,.45)}
+ :root[data-skin="bistro"]:not([data-theme="light"]){--bg:#151312;--panel:#151312;--ink:#efeae3;--muted:#a59d93;--line:#38332e;--herb:#e0868f;--herb-soft:#33201f;--tue:#1c1a18;--teal-bg:#3a2225;--teal-ink:#f0a5ad;--teal:#d0707a;--teal-soft:rgba(208,112,122,.14);--teal-line:rgba(208,112,122,.4)}
+ :root[data-skin="clean"]:not([data-theme="light"]){--bg:#0f1218;--panel:#151a22;--ink:#e8ebf0;--muted:#9aa3b2;--line:#2a313d;--herb:#7ea6ff;--herb-soft:#1b2640;--tue:#131820;--teal-bg:#1c2b4d;--teal-ink:#a9c3ff;--teal:#5f8ef5;--teal-soft:rgba(95,142,245,.16);--teal-line:rgba(95,142,245,.45)}}
+[data-skin="market"] h1{color:var(--herb)}
+[data-skin="market"] .day,[data-skin="market"] .sheet,[data-skin="market"] .rules,[data-skin="market"] .mcell{border:0;border-radius:18px;box-shadow:0 1px 2px rgba(60,50,20,.06),0 6px 18px rgba(60,50,20,.07)}
+[data-skin="market"] .views,[data-skin="market"] .nav button,[data-skin="market"] .views button,[data-skin="market"] .btn,[data-skin="market"] .printbtn{border-radius:999px}
+[data-skin="market"] .dbadge{border-radius:999px;background:var(--teal);color:#fff;border:0;min-width:44px;padding:6px 8px}
+[data-skin="market"] .dayhead{border-bottom:0;background:var(--herb-soft)}
+[data-skin="market"] .row{border-top:1px solid var(--line)}
+[data-skin="market"] .sect h3{color:var(--teal-ink);letter-spacing:0;font-size:12.5px}
+[data-skin="bistro"] h1{font-size:38px}
+[data-skin="bistro"] .sub{font-style:italic}
+[data-skin="bistro"] .day{border:0;border-top:3px double var(--ink);border-radius:0;background:transparent}
+[data-skin="bistro"] .day.tue{background:transparent;opacity:.85}
+[data-skin="bistro"] .dayhead{border-bottom:1px solid var(--ink);padding-inline:2px}
+[data-skin="bistro"] .dayname{font-size:24px}
+[data-skin="bistro"] .dbadge{background:none;border:0;color:var(--ink);font-family:var(--f-display);padding:0 2px}
+[data-skin="bistro"] .dbadge b{font-size:30px;font-family:var(--f-display)}
+[data-skin="bistro"] .sect{padding-inline:2px}
+[data-skin="bistro"] .sect h3{font-family:var(--f-display);font-size:15px;letter-spacing:.08em;color:var(--herb);text-align:center;border-bottom:1px solid var(--line);padding-bottom:3px}
+[data-skin="bistro"] .row{border-top:0}
+[data-skin="bistro"] .views{border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none}
+[data-skin="bistro"] .views button[aria-pressed="true"]{background:none;color:var(--ink);box-shadow:inset 0 -3px 0 var(--herb)}
+[data-skin="bistro"] .nav button{border-radius:0;background:none}
+[data-skin="bistro"] .sheet,[data-skin="bistro"] .rules,[data-skin="bistro"] .mcell{border-radius:0;border-color:var(--ink)}
+[data-skin="bistro"] .day.today{border:0;border-top:3px double var(--herb);box-shadow:none}
+[data-skin="bistro"] .board{gap:22px}
+[data-skin="clean"] body{font-size:14px}
+[data-skin="clean"] h1{font-size:24px}
+[data-skin="clean"] .board{gap:8px}
+[data-skin="clean"] .day,[data-skin="clean"] .sheet,[data-skin="clean"] .rules,[data-skin="clean"] .mcell{border-radius:4px}
+[data-skin="clean"] .dbadge{background:var(--herb);color:#fff;border:0;border-radius:4px}
+[data-skin="clean"] .dayname{font-size:16px}
+[data-skin="clean"] .row{padding:3px 0;grid-template-columns:64px minmax(0,1fr);font-size:13.5px}
+[data-skin="clean"] .views,[data-skin="clean"] .nav button,[data-skin="clean"] .btn,[data-skin="clean"] .printbtn{border-radius:4px}
+[data-skin="clean"] .day.today{box-shadow:none}
+/* FC Lens: a clean kitchen rail – condensed display type, mono numbers, white cards on a pale green */
+[data-skin="fc"] body{font-size:14px;line-height:1.45}
+[data-skin="fc"] h1{font-weight:700;font-size:28px;letter-spacing:.02em;text-transform:uppercase}
+[data-skin="fc"] .views{border-radius:999px;padding:3px;gap:4px;background:#f6f8f7}
+[data-skin="fc"] .views button{border-radius:999px;padding:6px 14px;font-weight:500}
+[data-skin="fc"] .nav button,[data-skin="fc"] .btn,[data-skin="fc"] .printbtn{border-radius:8px}
+[data-skin="fc"] .day{border-radius:8px}
+[data-skin="fc"] .dayhead{background:#f6f8f7}
+[data-skin="fc"] .dayname{font-size:19px;letter-spacing:.02em;text-transform:uppercase}
+[data-skin="fc"] .dbadge{background:#fff;border:1px solid var(--line);color:var(--ink);font-family:var(--f-num)}
+[data-skin="fc"] .dbadge b{font-weight:500;font-size:18px}
+[data-skin="fc"] .sect h3{text-transform:uppercase;letter-spacing:.06em}
+[data-skin="fc"] .pill{text-transform:none;letter-spacing:.02em}
+[data-skin="fc"] .cost,[data-skin="fc"] .weeklabel{font-family:var(--f-num)}
+[data-skin="fc"] .weeklabel{font-size:16px}
+[data-skin="fc"] .sheet h2{font-size:28px;text-transform:uppercase;letter-spacing:.02em}
+[data-skin="fc"] .day.today{box-shadow:none;border:2px solid var(--herb)}
+@media print{
+  body.pa .wrap,body.pa .toast,body.pa .dlgbg{display:none!important}
+  body.pa #print-area{display:block!important}
+  body:not(.pa) header,body:not(.pa) .summary,body:not(.pa) .issues,body:not(.pa) .legend,body:not(.pa) .topbar,body:not(.pa) .sheetbar,body:not(.pa) .sheetnote,body:not(.pa) .rules{display:none!important}
+  body{background:#fff!important;color:#000!important}
+  .sheet{border:0!important;box-shadow:none!important;padding:0!important}
+  .ftable tr{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="ttl"></h1>
+      <p class="sub" id="subt"></p>
+    </div>
+    <div class="controls" id="controls">
+      <div class="views" role="group" id="views"></div>
+      <div class="langsw" id="langsw" role="group" aria-label="שפה"><button data-l="he">עב</button><button data-l="en">EN</button><button data-l="ru">RU</button></div>
+      <button class="skinbtn" id="skinbtn" aria-haspopup="dialog"></button>
+      <div class="nav">
+        <button id="next"></button>
+        <div class="weeklabel" id="weeklabel">—</div>
+        <button id="prev"></button>
+      </div>
+    </div>
+  </header>
+  <div class="summary" id="summary"></div>
+  <ul class="issues" id="issues"></ul>
+  <div class="board" id="board"></div>
+  <p class="legend" id="legend"></p>
+</div>
+<div class="toast" id="toast" hidden></div>
+<div id="print-area"></div>
+<script>
+// ---------- outside Claude (the installed app): stand-ins for Claude-only features ----------
+const IN_CLAUDE = !!window.claude;
+if (!window.claude) window.claude = { use: async name => {
+  if (name === "downloads") return { save: async ({ filename, data }) => {
+    const url = URL.createObjectURL(new Blob([data])); const a = document.createElement("a");
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  } };
+  return null;
+} };
+
+// ---------- language ----------
+let lang = "he", skin = "base";
+try { const u = JSON.parse(localStorage.getItem("demo-ui2") || "null"); if (u) { if (["he", "en", "ru"].includes(u.lang)) lang = u.lang; if (["base", "market", "bistro", "clean", "fc"].includes(u.skin)) skin = u.skin; } } catch (e) {}
+function saveUI() { try { localStorage.setItem("demo-ui2", JSON.stringify({ lang, skin })); } catch (e) {} }
+const tx = (he, en, ru) => lang === "he" ? he : lang === "en" ? en : ru;
+const LOC = () => lang === "he" ? "he-IL" : lang === "ru" ? "ru-RU" : "en-GB";
+const UIT = {
+  "יום": ["Day", "День"], "שבוע": ["Week", "Неделя"], "חודש": ["Month", "Месяц"], "בנק מנות": ["Dish bank", "Банк блюд"], "קטלוג מוצרים": ["Product catalog", "Каталог продуктов"],
+  "דוח פחת": ["Waste report", "Отчёт о потерях"], "הגדרות": ["Settings", "Настройки"], "משוב": ["Feedback", "Отзыв"], "עיצוב": ["Design", "Дизайн"], "הבא": ["Next", "Далее"], "הקודם": ["Previous", "Назад"],
+  "סלטים": ["Salads", "Салаты"], "ספיישלים": ["Specials", "Блюда дня"], "אחר": ["Other", "Другое"], "כריכים": ["Sandwiches", "Сэндвичи"],
+  "סלט ירקות": ["Vegetable salad", "Овощной салат"], "קרודיטה": ["Crudités", "Крудите"], "סלט חסה": ["Lettuce salad", "Листовой салат"], "סלט קטניה": ["Legume salad", "Салат из бобовых"],
+  "חם 1": ["Hot 1", "Горячее 1"], "חם 2": ["Hot 2", "Горячее 2"], "קר 1": ["Cold 1", "Холодное 1"], "קר 2": ["Cold 2", "Холодное 2"], "אחר / מרק": ["Other / soup", "Другое / суп"],
+  "חלבון": ["Protein", "Белковый"], "טבעוני": ["Vegan", "Веганский"], "גבינה": ["Cheese", "Сырный"], "להוספה": ["add", "добавить"], "כריכים בלבד": ["Sandwiches only", "Только сэндвичи"],
+  "הדפסה": ["Print", "Печать"], "הזמנות": ["Orders", "Заказы"], "הכנות": ["Prep", "Заготовки"], "תעודות": ["Documents", "Документы"], "פחת": ["Waste", "Потери"], "עלות": ["Cost", "Себестоимость"],
+  "סועדים": ["Diners", "Гостей"], "היום": ["Today", "Сегодня"], "מחר": ["Tomorrow", "Завтра"], "הבא בתור": ["Next", "Следующий"],
+  "מעל התקרה": ["Over the cap", "Выше лимита"], "מנה שחוזרת בחודש": ["Dish repeats this month", "Блюдо повторяется в месяце"], "טונה פעמיים בשבוע": ["Tuna twice this week", "Тунец дважды за неделю"],
+  "שמירה": ["Save", "Сохранить"], "ביטול": ["Cancel", "Отмена"], "חזרה ללוח": ["Back to board", "Назад к доске"], "ארוחת בוקר": ["Breakfast", "Завтрак"], "סגירה": ["Close", "Закрыть"],
+  "עץ מוצר": ["Product tree", "Техкарта"], "רכיב": ["Ingredient", "Продукт"], "כמות": ["Qty", "Кол-во"], "יחידה": ["Unit", "Ед."], "מחיר ליחידה": ["Unit price", "Цена за ед."], "סה\"כ": ["Total", "Итого"],
+  "הוספה": ["Add", "Добавить"], "מחיקה": ["Delete", "Удалить"], "בתפריט": ["On the menu", "В меню"], "הערכה": ["estimate", "оценка"], "מנה": ["Dish", "Блюдо"], "ירק עונתי": ["Seasonal produce", "Сезонные овощи"], "תמונה": ["Image", "Картинка"], "וואטסאפ": ["WhatsApp", "WhatsApp"], "תקציב": ["Budget", "Бюджет"], "ספק": ["Supplier", "Поставщик"], "חושב אוטומטית": ["calculated automatically", "рассчитано автоматически"]
+};
+const L = s => lang === "he" ? s : (UIT[s] ? UIT[s][lang === "en" ? 0 : 1] : s);
+const DAYN = { he: ["ראשון", "שני", "שלישי", "רביעי", "חמישי"], en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], ru: ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг"] };
+const DAYS_SH = { he: ["א׳", "ב׳", "ג׳", "ד׳", "ה׳"], en: ["Sun", "Mon", "Tue", "Wed", "Thu"], ru: ["Вс", "Пн", "Вт", "Ср", "Чт"] };
+const MON = { he: ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"], en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], ru: ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"] };
+const dayName = dow => DAYN[lang][dow];
+
+// ---------- sample data: catalog (fictional prices, before VAT) ----------
+const CAT = `#ירקות ופירות
+עגבנייה|קג|9.5
+עגבנייה שרי|קג|15.8
+מלפפון|קג|6.2
+פלפל אדום|קג|14
+בצל|קג|5
+בצל סגול|קג|9
+גזר|קג|5.5
+גזר מקולף|קג|7.5
+כרוב סגול|קג|7
+שומר|קג|9
+בטטה|קג|6.5
+חציל|קג|7.5
+תפוח אדמה|קג|4
+לימון|קג|9.5
+תפוז|קג|6
+תפוח|קג|11
+אבוקדו|יח|7.5
+סלק|קג|5
+דלעת|קג|5.5
+זוקיני|קג|8
+כרובית|קג|9
+תות|קג|22
+פטריות שמפיניון|קג|20
+#עלים ועשבי תיבול
+חסה|יח|8
+חסה לבבות|יח|6.5
+רוקט|קג|28
+תרד|קג|18
+פטרוזיליה|אגד|3
+נענע|אגד|3.5
+שמיר|אגד|3
+בצל ירוק|אגד|3
+#מוצרי חלב
+חלב|ליטר|6
+חמאה|קג|62
+לאבנה|קג|26
+גבינה בולגרית|קג|38
+גבינה צהובה|קג|42
+גבינת שמנת|קג|30
+גבינת עיזים|קג|65
+גבינה צפתית|קג|35
+יוגורט טבעי|ליטר|11
+שמנת חמוצה|ליטר|16
+פרמזן|קג|95
+#ביצים
+ביצה|יח|0.95
+#קפואים
+פירות יער קפואים|קג|34
+#מאפים ובצקים
+לחמנייה|יח|2.2
+פוקצ'ה|יח|8
+בצק עלים|קג|34
+קרוטונים|קג|28
+#יבשים ושימורים
+טחינה גולמית|קג|20
+שמן זית|ליטר|34
+מיונז|ליטר|18
+טונה בשמן|קופסה|7.5
+חומוס מבושל|קג|11
+עדשים|קג|14
+בורגול|קג|13
+קינואה|קג|42
+פסטה|קג|9
+פסטו|קג|60
+גרנולה|קג|28
+דבש|קג|55
+סילאן|קג|22
+אגוזי מלך|קג|78
+זיתים|קג|24
+קמח|קג|5
+סוכר|קג|6
+תבלינים מעורבים|קג|60
+שום|קג|22`;
+const ITEMS = {}; { let c = ""; CAT.split("\n").forEach(l => { l = l.trim(); if (!l) return; if (l[0] === "#") { c = l.slice(1); return; } const [n, u, p] = l.split("|"); ITEMS[n] = { n, u, p: +p, c }; }); }
+
+// ---------- dish bank (fictional) ----------
+const CRUD = "מלפפון, שרי, גזר";
+const BANK0 = {
+  veg: ["סלט ירקות – מלפפון, עגבנייה, בצל סגול ופטרוזיליה", "סלט שוק – עגבנייה, מלפפון, פלפל ונענע", "סלט יווני – עגבנייה, מלפפון, זיתים ובולגרית", "סלט כרוב סגול ותפוז עם שומשום", "סלט מלפפון ושומר בלימון"],
+  lettuce: ["סלט חסה, רוקט, תפוח ואגוזי מלך בויניגרט הדרים", "חסה לבבות עם פרמזן וקרוטונים", "סלט ירוק עם עשבי תיבול וויניגרט חרדל", "חסה עם תותים, גבינת עיזים ודבש"],
+  legume: ["סלט בורגול וטבולה עם לימון ונענע", "סלט עדשים שחורות, גזר ובצל ירוק", "קינואה, חומוס, פלפל קלוי ופטרוזיליה", "פסטה קרה בפסטו ועגבניות שרי"],
+  hot: ["שקשוקה אדומה עם פלפלים", "פריטטה ירקות ותרד", "פנקייק עם חמאת דבש", "לביבות תפוחי אדמה עם שמנת חמוצה", "בורקס גבינות", "קיש ירקות ופטריות", "פשטידת זוקיני וגבינת עיזים", "דייסת שיבולת שועל עם תפוחים וקינמון", "טוסט צרפתי עם סילאן", "בטטה צלויה בתבלין שווארמה"],
+  cold: ["לאבנה בשמן זית וזעתר", "טונה ומיונז עם בצל ירוק", "קרפצ'יו סלק עם גבינה צפתית", "כרובית קלויה עם טחינה", "יוגורט, גרנולה ופירות יער", "סלט ביצים עם שמיר", "חצילים קלויים ביוגורט ושום"],
+  other: ["מרק עדשים כתומות", "מרק ירקות", "מרק דלעת"],
+  swp: ["טונה, ביצה קשה וחסה", "ביצה קשה, חציל קלוי וטחינה", "חביתת עשבים ועגבנייה", "ביצים מקושקשות ועגבנייה", "סלט ביצים ובצל ירוק"],
+  swv: ["חומוס, אבוקדו ועגבנייה", "טופו מוקפץ וירקות", "ירקות צלויים בפוקצ'ה"],
+  swc: ["גבינה צהובה, עגבנייה וחסה", "גבינת שמנת, מלפפון ושמיר", "בולגרית, זיתים ועגבנייה"]
+};
+const BCATS = [["hot", "ספיישלים חמים", "Hot specials", "Горячие блюда"], ["cold", "ספיישלים קרים", "Cold specials", "Холодные блюда"], ["veg", "סלטי ירקות", "Vegetable salads", "Овощные салаты"], ["lettuce", "סלטי חסה", "Lettuce salads", "Листовые салаты"], ["legume", "קטניה ודגנים", "Legumes & grains", "Бобовые и крупы"], ["other", "מרקים ואחר", "Soups & other", "Супы и другое"], ["swp", "כריכים – חלבון", "Sandwiches – protein", "Сэндвичи – белковые"], ["swv", "כריכים – טבעוני", "Sandwiches – vegan", "Сэндвичи – веганские"], ["swc", "כריכים – גבינה", "Sandwiches – cheese", "Сэндвичи – сырные"]];
+const POOLF = { veg: "veg", lettuce: "lettuce", legume: "legume", hot1: "hot", hot2: "hot", cold1: "cold", cold2: "cold", other1: "other", other2: "other", swp: "swp", swv: "swv", swc: "swc" };
+
+// ---------- translations he|en|ru: dishes, catalog, units, categories, suppliers ----------
+const TR = `מסעדת השקד|Almond Restaurant|Ресторан «Миндаль»
+מלפפון, שרי, גזר|Cucumber, cherry tomatoes, carrot|Огурец, черри, морковь
+סלט ירקות – מלפפון, עגבנייה, בצל סגול ופטרוזיליה|Vegetable salad – cucumber, tomato, red onion and parsley|Овощной салат – огурец, помидор, красный лук и петрушка
+סלט שוק – עגבנייה, מלפפון, פלפל ונענע|Market salad – tomato, cucumber, pepper and mint|Рыночный салат – помидор, огурец, перец и мята
+סלט יווני – עגבנייה, מלפפון, זיתים ובולגרית|Greek salad – tomato, cucumber, olives and feta-style cheese|Греческий салат – помидор, огурец, оливки и брынза
+סלט כרוב סגול ותפוז עם שומשום|Red cabbage and orange salad with sesame|Салат из красной капусты с апельсином и кунжутом
+סלט מלפפון ושומר בלימון|Cucumber and fennel salad with lemon|Салат из огурца и фенхеля с лимоном
+סלט חסה, רוקט, תפוח ואגוזי מלך בויניגרט הדרים|Lettuce, arugula, apple and walnuts in citrus vinaigrette|Салат, руккола, яблоко и грецкие орехи с цитрусовой заправкой
+חסה לבבות עם פרמזן וקרוטונים|Romaine hearts with parmesan and croutons|Ромэн с пармезаном и крутонами
+סלט ירוק עם עשבי תיבול וויניגרט חרדל|Green salad with herbs and mustard vinaigrette|Зелёный салат с травами и горчичной заправкой
+חסה עם תותים, גבינת עיזים ודבש|Lettuce with strawberries, goat cheese and honey|Салат с клубникой, козьим сыром и мёдом
+סלט בורגול וטבולה עם לימון ונענע|Bulgur tabbouleh with lemon and mint|Табуле из булгура с лимоном и мятой
+סלט עדשים שחורות, גזר ובצל ירוק|Black lentil salad with carrot and green onion|Салат из чёрной чечевицы с морковью и зелёным луком
+קינואה, חומוס, פלפל קלוי ופטרוזיליה|Quinoa, chickpeas, roasted pepper and parsley|Киноа, нут, печёный перец и петрушка
+פסטה קרה בפסטו ועגבניות שרי|Cold pasta with pesto and cherry tomatoes|Холодная паста с песто и помидорами черри
+שקשוקה אדומה עם פלפלים|Red shakshuka with peppers|Красная шакшука с перцем
+פריטטה ירקות ותרד|Vegetable and spinach frittata|Фриттата с овощами и шпинатом
+פנקייק עם חמאת דבש|Pancakes with honey butter|Панкейки с медовым маслом
+לביבות תפוחי אדמה עם שמנת חמוצה|Potato latkes with sour cream|Картофельные латкес со сметаной
+בורקס גבינות|Cheese borekas|Бурекас с сыром
+קיש ירקות ופטריות|Vegetable and mushroom quiche|Киш с овощами и грибами
+פשטידת זוקיני וגבינת עיזים|Zucchini and goat cheese bake|Запеканка из цуккини с козьим сыром
+דייסת שיבולת שועל עם תפוחים וקינמון|Oatmeal with apples and cinnamon|Овсяная каша с яблоками и корицей
+טוסט צרפתי עם סילאן|French toast with date syrup|Французский тост с финиковым сиропом
+בטטה צלויה בתבלין שווארמה|Roasted sweet potato with shawarma spice|Печёный батат со специями шаурма
+לאבנה בשמן זית וזעתר|Labneh with olive oil and za'atar|Лабне с оливковым маслом и заатаром
+טונה ומיונז עם בצל ירוק|Tuna and mayo with green onion|Тунец с майонезом и зелёным луком
+קרפצ'יו סלק עם גבינה צפתית|Beet carpaccio with Tzfat cheese|Карпаччо из свёклы с цфатским сыром
+כרובית קלויה עם טחינה|Roasted cauliflower with tahini|Запечённая цветная капуста с тахини
+יוגורט, גרנולה ופירות יער|Yogurt, granola and berries|Йогурт, гранола и ягоды
+סלט ביצים עם שמיר|Egg salad with dill|Яичный салат с укропом
+חצילים קלויים ביוגורט ושום|Roasted eggplant in yogurt and garlic|Печёные баклажаны в йогурте с чесноком
+מרק עדשים כתומות|Red lentil soup|Суп из красной чечевицы
+מרק ירקות|Vegetable soup|Овощной суп
+מרק דלעת|Pumpkin soup|Тыквенный суп
+טונה, ביצה קשה וחסה|Tuna, hard-boiled egg and lettuce|Тунец, яйцо вкрутую и салат
+ביצה קשה, חציל קלוי וטחינה|Hard-boiled egg, roasted eggplant and tahini|Яйцо вкрутую, печёный баклажан и тахини
+חביתת עשבים ועגבנייה|Herb omelette and tomato|Омлет с зеленью и помидор
+ביצים מקושקשות ועגבנייה|Scrambled eggs and tomato|Яичница-болтунья и помидор
+סלט ביצים ובצל ירוק|Egg salad and green onion|Яичный салат с зелёным луком
+חומוס, אבוקדו ועגבנייה|Hummus, avocado and tomato|Хумус, авокадо и помидор
+טופו מוקפץ וירקות|Stir-fried tofu and vegetables|Тофу с овощами
+ירקות צלויים בפוקצ'ה|Roasted vegetables on focaccia|Печёные овощи на фокачче
+גבינה צהובה, עגבנייה וחסה|Yellow cheese, tomato and lettuce|Твёрдый сыр, помидор и салат
+גבינת שמנת, מלפפון ושמיר|Cream cheese, cucumber and dill|Сливочный сыр, огурец и укроп
+בולגרית, זיתים ועגבנייה|Feta-style cheese, olives and tomato|Брынза, оливки и помидор
+קג|kg|кг
+ליטר|l|л
+יח|pc|шт
+קופסה|can|банка
+אגד|bunch|пучок
+ירקות ופירות|Fruit & vegetables|Овощи и фрукты
+עלים ועשבי תיבול|Leaves & herbs|Зелень и травы
+מוצרי חלב|Dairy|Молочные продукты
+ביצים|Eggs|Яйца
+קפואים|Frozen|Заморозка
+מאפים ובצקים|Bakery & dough|Выпечка и тесто
+יבשים ושימורים|Dry goods & canned|Бакалея и консервы
+ספק ירקות הגליל|Galilee Produce|Овощи Галилеи
+מאפיית הכרמל|Carmel Bakery|Пекарня «Кармель»
+מוצרי חלב הנגב|Negev Dairy|Молочные продукты Негева
+ספק כללי|General supplier|Общий поставщик
+עגבנייה|Tomato|Помидор
+עגבנייה שרי|Cherry tomatoes|Помидоры черри
+מלפפון|Cucumber|Огурец
+פלפל אדום|Red pepper|Красный перец
+בצל|Onion|Лук
+בצל סגול|Red onion|Красный лук
+גזר|Carrot|Морковь
+גזר מקולף|Peeled carrot|Морковь очищенная
+כרוב סגול|Red cabbage|Красная капуста
+שומר|Fennel|Фенхель
+בטטה|Sweet potato|Батат
+חציל|Eggplant|Баклажан
+תפוח אדמה|Potato|Картофель
+לימון|Lemon|Лимон
+תפוז|Orange|Апельсин
+תפוח|Apple|Яблоко
+אבוקדו|Avocado|Авокадо
+סלק|Beetroot|Свёкла
+דלעת|Pumpkin|Тыква
+זוקיני|Zucchini|Цуккини
+כרובית|Cauliflower|Цветная капуста
+תות|Strawberries|Клубника
+פטריות שמפיניון|Mushrooms|Шампиньоны
+חסה|Lettuce|Салат
+חסה לבבות|Romaine hearts|Ромэн
+רוקט|Arugula|Руккола
+תרד|Spinach|Шпинат
+פטרוזיליה|Parsley|Петрушка
+נענע|Mint|Мята
+שמיר|Dill|Укроп
+בצל ירוק|Green onion|Зелёный лук
+חלב|Milk|Молоко
+חמאה|Butter|Сливочное масло
+לאבנה|Labneh|Лабне
+גבינה בולגרית|Feta-style cheese|Брынза
+גבינה צהובה|Yellow cheese|Твёрдый сыр
+גבינת שמנת|Cream cheese|Сливочный сыр
+גבינת עיזים|Goat cheese|Козий сыр
+גבינה צפתית|Tzfat cheese|Цфатский сыр
+יוגורט טבעי|Natural yogurt|Натуральный йогурт
+שמנת חמוצה|Sour cream|Сметана
+פרמזן|Parmesan|Пармезан
+ביצה|Egg|Яйцо
+פירות יער קפואים|Frozen berries|Замороженные ягоды
+לחמנייה|Bread roll|Булочка
+פוקצ'ה|Focaccia|Фокачча
+בצק עלים|Puff pastry|Слоёное тесто
+קרוטונים|Croutons|Крутоны
+טחינה גולמית|Raw tahini|Кунжутная паста
+שמן זית|Olive oil|Оливковое масло
+מיונז|Mayonnaise|Майонез
+טונה בשמן|Tuna in oil|Тунец в масле
+חומוס מבושל|Cooked chickpeas|Варёный нут
+עדשים|Lentils|Чечевица
+בורגול|Bulgur|Булгур
+קינואה|Quinoa|Киноа
+פסטה|Pasta|Паста
+פסטו|Pesto|Песто
+גרנולה|Granola|Гранола
+דבש|Honey|Мёд
+סילאן|Date syrup|Финиковый сироп
+אגוזי מלך|Walnuts|Грецкие орехи
+זיתים|Olives|Оливки
+קמח|Flour|Мука
+סוכר|Sugar|Сахар
+תבלינים מעורבים|Mixed spices|Смесь специй
+שום|Garlic|Чеснок`;
+const NAMES = {}; TR.split("\n").forEach(l => { const [h, e, r] = l.split("|"); NAMES[h.trim()] = [e.trim(), r.trim()]; });
+const nm = t => { const e = NAMES[(t || "").trim()]; return lang === "he" || !e ? t : (lang === "en" ? e[0] : e[1]); };
+
+// ---------- product trees: quantity for 300 diners ----------
+const TREE0 = {
+  [CRUD]: [["מלפפון", 10, "קג"], ["עגבנייה שרי", 6, "קג"], ["גזר מקולף", 6, "קג"]],
+  "סלט ירקות – מלפפון, עגבנייה, בצל סגול ופטרוזיליה": [["מלפפון", 8, "קג"], ["עגבנייה", 8, "קג"], ["בצל סגול", 1.5, "קג"], ["לימון", 1, "קג"], ["שמן זית", 0.8, "ליטר"], ["פטרוזיליה", 6, "אגד"]],
+  "סלט חסה, רוקט, תפוח ואגוזי מלך בויניגרט הדרים": [["חסה", 20, "יח"], ["רוקט", 1, "קג"], ["תפוח", 3, "קג"], ["אגוזי מלך", 0.8, "קג"], ["תפוז", 2, "קג"], ["שמן זית", 0.5, "ליטר"]],
+  "סלט בורגול וטבולה עם לימון ונענע": [["בורגול", 6, "קג"], ["פטרוזיליה", 6, "אגד"], ["נענע", 4, "אגד"], ["עגבנייה", 4, "קג"], ["לימון", 1, "קג"], ["שמן זית", 0.6, "ליטר"]],
+  "שקשוקה אדומה עם פלפלים": [["עגבנייה", 15, "קג"], ["פלפל אדום", 5, "קג"], ["בצל", 3, "קג"], ["ביצה", 180, "יח"], ["שמן זית", 0.5, "ליטר"], ["שום", 0.3, "קג"]],
+  "פריטטה ירקות ותרד": [["ביצה", 240, "יח"], ["תרד", 3, "קג"], ["בצל", 2, "קג"], ["זוקיני", 3, "קג"], ["גבינה צהובה", 2, "קג"]],
+  "פנקייק עם חמאת דבש": [["קמח", 6, "קג"], ["ביצה", 60, "יח"], ["חלב", 8, "ליטר"], ["סוכר", 1, "קג"], ["חמאה", 2, "קג"], ["דבש", 1.5, "קג"]],
+  "לאבנה בשמן זית וזעתר": [["לאבנה", 4, "קג"], ["שמן זית", 0.5, "ליטר"], ["תבלינים מעורבים", 0.1, "קג"]],
+  "טונה ומיונז עם בצל ירוק": [["טונה בשמן", 30, "קופסה"], ["מיונז", 2, "ליטר"], ["בצל ירוק", 4, "אגד"]],
+  "כרובית קלויה עם טחינה": [["כרובית", 15, "קג"], ["טחינה גולמית", 2, "קג"], ["לימון", 1, "קג"], ["שמן זית", 0.5, "ליטר"]],
+  "מרק עדשים כתומות": [["עדשים", 5, "קג"], ["גזר", 3, "קג"], ["בצל", 2, "קג"], ["תבלינים מעורבים", 0.1, "קג"]]
+};
+const EST = { veg: 190, crudite: 200, lettuce: 240, legume: 190, hot1: 380, hot2: 380, cold1: 230, cold2: 230, other1: 120, other2: 150 };
+const DUP_F = ["hot1", "hot2", "cold1", "cold2", "other1", "other2"];
+const COST_F = ["veg", "crudite", "lettuce", "legume", "hot1", "hot2", "cold1", "cold2", "other1", "other2"];
+const DISH_FIELDS = ["veg", "lettuce", "legume", "hot1", "hot2", "cold1", "cold2", "other1", "other2", "swp", "swv", "swc"];
+const SECTIONS = [
+  ["סלטים", [["veg", "סלט ירקות"], ["crudite", "קרודיטה"], ["lettuce", "סלט חסה"], ["legume", "סלט קטניה"]]],
+  ["ספיישלים", [["hot1", "חם 1"], ["hot2", "חם 2"], ["cold1", "קר 1"], ["cold2", "קר 2"]]],
+  ["אחר", [["other1", "אחר / מרק"], ["other2", "אחר"]]],
+  ["כריכים", [["swp", "חלבון"], ["swv", "טבעוני"], ["swc", "גבינה"]]]
+];
+const SUPS = ["ספק ירקות הגליל", "מאפיית הכרמל", "מוצרי חלב הנגב", "ספק כללי"];
+
+// ---------- state ----------
+const S = { name: "מסעדת השקד", diners: 300, cap: 2300 };
+const KEY = "demo-board-v2";
+const pad = n => String(n).padStart(2, "0");
+const isoOf = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+function buildDays() {
+  const now = new Date(); const base = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+  const out = [];
+  for (let w = 0; w < 4; w++) for (let dow = 0; dow < 5; dow++) {
+    const d = new Date(base); d.setDate(base.getDate() + w * 7 + dow); const i = w * 5 + dow;
+    const B = BANK0, pk = (a, k) => a[(i + k) % a.length];
+    const x = { id: isoOf(d), date: isoOf(d), dow, tuesday: dow === 2, diners: S.diners };
+    if (!x.tuesday) {
+      x.veg = pk(B.veg, 0); x.crudite = CRUD; x.lettuce = pk(B.lettuce, 1); x.legume = pk(B.legume, 2);
+      x.hot1 = B.hot[(i * 2) % B.hot.length]; x.hot2 = B.hot[(i * 2 + 5) % B.hot.length];
+      x.cold1 = B.cold[(i * 2) % B.cold.length]; x.cold2 = B.cold[(i * 2 + 3) % B.cold.length];
+      x.other1 = dow === 3 ? pk(B.other, w) : ""; x.other2 = "";
+    }
+    x.swp = pk(B.swp, 0); x.swv = pk(B.swv, 1); x.swc = pk(B.swc, 2);
+    out.push(x);
+  }
+  return out;
+}
+let days = buildDays(), TREE = JSON.parse(JSON.stringify(TREE0)), BANKX = {}, WASTE = {}, DOCS = {}, TAUTO = {}, BUDGET = { months: {}, actual: {} };
+const SUPDEF = { "ירקות ופירות": "ספק ירקות הגליל", "עלים ועשבי תיבול": "ספק ירקות הגליל", "מוצרי חלב": "מוצרי חלב הנגב", "ביצים": "מוצרי חלב הנגב", "מאפים ובצקים": "מאפיית הכרמל" };
+const supOf = i => (ITEMS[i] && ITEMS[i].s) || SUPDEF[(ITEMS[i] || {}).c] || "ספק כללי";
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ days, tree: TREE, bankx: BANKX, waste: WASTE, docs: DOCS, tauto: TAUTO, budget: BUDGET, sups: Object.fromEntries(Object.values(ITEMS).filter(i => i.s).map(i => [i.n, i.s])), items: Object.values(ITEMS).filter(i => i.x), prices: Object.fromEntries(Object.values(ITEMS).map(i => [i.n, i.p])), s: S })); } catch (e) {}
+}
+(function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (!s) return;
+    if (Array.isArray(s.days) && s.days.length) days = s.days;
+    if (s.tree) TREE = s.tree; if (s.bankx) BANKX = s.bankx; if (s.waste) WASTE = s.waste; if (s.docs) DOCS = s.docs; if (s.tauto) TAUTO = s.tauto; if (s.budget) BUDGET = Object.assign({ months: {}, actual: {} }, s.budget);
+    if (Array.isArray(s.items)) s.items.forEach(i => { if (i && i.n && !ITEMS[i.n]) ITEMS[i.n] = i; });
+    if (s.sups) Object.entries(s.sups).forEach(([n, v]) => { if (ITEMS[n]) ITEMS[n].s = v; });
+    if (s.prices) Object.entries(s.prices).forEach(([n, p]) => { if (ITEMS[n]) ITEMS[n].p = p; });
+    if (s.s) Object.assign(S, s.s);
+  } catch (e) {}
+})();
+const bankOf = c => [...(BANK0[c] || []), ...(BANKX[c] || [])];
+
+// ---------- automatic product tree: ingredients named in the dish, typical quantities for 300 ----------
+const QD = { "ירקות ופירות": 6, "עלים ועשבי תיבול": 4, "מוצרי חלב": 3, "קפואים": 2, "מאפים ובצקים": 3, "יבשים ושימורים": 3 };
+function autoTree(text, f) {
+  const t = (text || "").trim(); if (!t || TREE[t]) return false;
+  const hot = /^hot/.test(f || ""), lines = [];
+  Object.values(ITEMS).sort((a, b) => b.n.length - a.n.length).forEach(it => {
+    const stem = it.n.replace(/(ים|ות|יה|ה)$/, ""), key = stem.length >= 3 ? stem : it.n;
+    if (!t.includes(key) || lines.some(l => l[0].includes(key) || it.n.includes(l[0]))) return;
+    let q = QD[it.c] || 3;
+    if (it.u === "יח") q = it.c === "ביצים" ? (hot ? 180 : 120) : 20; else if (it.u === "אגד") q = 6; else if (it.u === "ליטר") q = it.n === "שמן זית" ? 0.5 : 4; else if (it.u === "קופסה") q = 30;
+    if (hot && it.u === "קג") q = Math.round(q * 1.5);
+    lines.push([it.n, q, it.u]);
+  });
+  if (!lines.length) return false;
+  if (!lines.some(l => l[0] === "שמן זית") && /^(veg|lettuce|legume|cold)/.test(f || "")) lines.push(["שמן זית", 0.5, "ליטר"]);
+  TREE[t] = lines; TAUTO[t] = true; return true;
+}
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (v, o) => Number(v).toLocaleString(LOC(), o);
+const nis = v => v == null ? "—" : num(Math.round(v)) + " ₪";
+const fmtQ = q => num(Math.round(Number(q) * 100) / 100, { maximumFractionDigits: 2 });
+function short(iso) { const [y, m, d] = iso.split("-"); return +d + "." + +m; }
+function weekStart(iso) { const [y, m, d] = iso.split("-").map(Number); const t = new Date(y, m - 1, d); t.setDate(d - t.getDay()); return isoOf(t); }
+function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2200); }
+function treeCost(text, diners) { const t = TREE[(text || "").trim()]; if (!t) return null; return t.reduce((a, [i, q]) => a + (ITEMS[i] ? ITEMS[i].p * q : 0), 0) * ((diners || S.diners) / 300); }
+function dishCost(x, f) { const t = (x[f] || "").trim(); if (!t) return { v: 0, none: true }; const v = treeCost(t, x.diners); if (v != null) return { v, est: false }; return EST[f] ? { v: EST[f] * (x.diners || S.diners) / 300, est: true } : { v: 0, none: true }; }
+function dayCost(x) { return x.tuesday ? null : Math.round(COST_F.reduce((a, f) => a + dishCost(x, f).v, 0)); }
+function months() { const ms = []; days.forEach(x => { const m = x.date.slice(0, 7); if (!ms.includes(m)) ms.push(m); }); return ms; }
+function weeks() { const ws = []; days.forEach(x => { const w = weekStart(x.date); if (!ws.includes(w)) ws.push(w); }); return ws; }
+function relDay(id) { const t = isoOf(new Date()); if (id === t) return "today"; const nx = days.find(y => y.id > t); if (nx && nx.id === id) { const tm = new Date(); tm.setDate(tm.getDate() + 1); return id === isoOf(tm) ? "tomorrow" : "next"; } return null; }
+function todayIdx() { const t = isoOf(new Date()); let i = days.findIndex(x => x.id === t); if (i < 0) i = days.findIndex(x => x.id > t && !x.tuesday); return i < 0 ? 0 : i; }
+function dateTxt(x) { return dayName(x.dow) + ", " + short(x.date) + "." + x.date.slice(0, 4); }
+
+function analyze() {
+  const flags = {}, dupCells = new Set(), byMonth = {};
+  days.forEach(x => { flags[x.id] = []; (byMonth[x.date.slice(0, 7)] = byMonth[x.date.slice(0, 7)] || []).push(x); });
+  Object.values(byMonth).forEach(list => { const seen = {}; list.forEach(x => DUP_F.forEach(f => { const t = (x[f] || "").trim(); if (t) (seen[t] = seen[t] || []).push(x.id + "|" + f); }));
+    Object.values(seen).forEach(ids => { if (ids.length > 1) ids.forEach(k => { dupCells.add(k); const id = k.split("|")[0]; if (!flags[id].some(z => z.k === "dup")) flags[id].push({ k: "dup", lvl: "warn", txt: L("מנה שחוזרת בחודש") }); }); }); });
+  const tuna = {}; days.forEach(x => { if ((x.swp || "").includes("טונה")) { const w = weekStart(x.date); (tuna[w] = tuna[w] || []).push(x.id); } });
+  Object.values(tuna).forEach(ids => { if (ids.length > 1) ids.forEach(id => flags[id].push({ k: "tuna", lvl: "warn", txt: L("טונה פעמיים בשבוע") })); });
+  days.forEach(x => { const c = dayCost(x); if (c != null && c > S.cap) flags[x.id].push({ k: "cost", lvl: "bad", txt: L("מעל התקרה") }); });
+  return { flags, dupCells };
+}
+
+// ---------- navigation state ----------
+let view = "week", weekIdx = 0, dayIdx = -1, monthIdx = 0, editing = null, printDay = null, printKind = "menu", rulesOpen = false;
+let bankCat = "hot", bankQ = "", catQ = "", treeDlg = null, wrMode = "week", orderMode = "cat";
+try { if (matchMedia("(max-width: 700px)").matches) view = "day"; } catch (e) {}
+{ const t = days[todayIdx()]; if (t) { weekIdx = Math.max(0, weeks().indexOf(weekStart(t.date))); } }
+const BOARDV = ["week", "day", "month"];
+let lastBoard = view;
+function setView(v) { if (BOARDV.includes(v)) lastBoard = v; view = v; editing = null; printDay = null; render(); window.scrollTo(0, 0); }
+function openSheet(id, k) { printDay = id; printKind = k; editing = null; render(); window.scrollTo(0, 0); }
+function backToBoard() { printDay = null; editing = null; if (!BOARDV.includes(view)) view = lastBoard; render(); }
+
+// ---------- header ----------
+const VIEW_BTNS = [["day", "יום"], ["week", "שבוע"], ["month", "חודש"], ["bank", "בנק מנות"], ["catalog", "קטלוג מוצרים"], ["wreport", "דוח פחת"], ["season", "ירק עונתי"], ["feedback", "משוב"], ["settings", "הגדרות"]];
+const SKINS = [["base", "גינה", "Garden", "Сад", "ירוק ושמנת – הלוח המקורי", ["#f2f4f0", "#2f6b4f", "#2bb3aa"]], ["fc", "FC Lens", "FC Lens", "FC Lens", "נקי, צפוף, מספרים בגופן מונו", ["#eef2f0", "#1e6b47", "#ffffff"]], ["market", "שוק", "Market", "Рынок", "חם ומעוגל", ["#f6efe2", "#3f5d2a", "#c8643a"]], ["bistro", "ביסטרו", "Bistro", "Бистро", "תפריט מודפס", ["#faf8f4", "#161412", "#7a1f2b"]], ["clean", "נקי", "Clean", "Чистый", "שטוח וחד", ["#ffffff", "#2457c5", "#e3e6eb"]]];
+function chrome() {
+  const h = document.documentElement; h.lang = lang; h.dir = lang === "he" ? "rtl" : "ltr"; h.dataset.skin = skin;
+  const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = (SKINS.find(s => s[0] === skin) || SKINS[0])[5][1];
+  const title = tx("לוח תפריט ארוחת בוקר", "Breakfast menu board", "Доска меню завтрака");
+  document.title = title + " – " + tx("דמו", "demo", "демо"); $("ttl").textContent = title;
+  $("subt").textContent = nm(S.name) + " · " + S.diners + " " + tx("סועדים · מסעדה בדויה, נתוני דוגמה · לחיצה על מנה פותחת עריכה", "diners · fictional restaurant, sample data · tap a dish to edit", "гостей · вымышленный ресторан, примерные данные · нажмите на блюдо, чтобы изменить");
+  $("views").setAttribute("aria-label", tx("תצוגה", "View", "Вид"));
+  $("views").innerHTML = VIEW_BTNS.map(([k, n]) => `<button data-v="${k}" aria-pressed="${!printDay && view === k}">${esc(L(n))}</button>`).join("");
+  $("skinbtn").textContent = L("עיצוב");
+  $("next").textContent = (lang === "he" ? "‹ " : "") + L("הבא") + (lang === "he" ? "" : " ›");
+  $("prev").textContent = (lang === "he" ? "" : "‹ ") + L("הקודם") + (lang === "he" ? " ›" : "");
+  document.querySelectorAll("#langsw button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === lang)));
+  $("legend").textContent = tx("בדיקות אוטומטיות: ספיישל שחוזר באותו חודש (מסגרת כתומה), טונה יותר מפעם בשבוע, ועלות יום מעל התקרה. העלות לפי עץ המוצר של כל מנה ל-" + S.diners + " סועדים; מנה בלי עץ מוצר מחושבת לפי הערכה.", "Automatic checks: a special repeated in the same month (orange outline), tuna more than once a week, and a day's cost over the cap. Costs come from each dish's product tree for " + S.diners + " diners; a dish without a tree uses an estimate.", "Автопроверки: блюдо дня повторяется в месяце (оранжевая рамка), тунец чаще раза в неделю и себестоимость дня выше лимита. Себестоимость считается по техкарте каждого блюда на " + S.diners + " гостей; без техкарты – по оценке.");
+}
+
+// ---------- render ----------
+function render() {
+  chrome();
+  document.querySelectorAll(".rules,.budget").forEach(e => e.remove());
+  const board = $("board");
+  if (printDay) { board.className = "board plain"; board.innerHTML = sheetHTML(); clearTop(L({ menu: "ארוחת בוקר", prep: "הכנות", order: "הזמנות", waste: "פחת", docs: "תעודות", cost: "עלות" }[printKind] || "")); return; }
+  if (view === "bank") { board.className = "board plain"; board.innerHTML = bankHTML(); clearTop(L("בנק מנות")); return; }
+  if (view === "catalog") { board.className = "board plain"; board.innerHTML = catalogHTML(); clearTop(L("קטלוג מוצרים")); return; }
+  if (view === "wreport") { board.className = "board plain"; board.innerHTML = wasteReportHTML(); return; }
+  if (view === "season") { board.className = "board plain"; board.innerHTML = seasonHTML(); return; }
+  if (view === "feedback") { board.className = "board plain"; board.innerHTML = feedbackHTML(); clearTop(L("משוב")); return; }
+  if (view === "settings") { board.className = "board plain"; board.innerHTML = settingsHTML(); clearTop(L("הגדרות")); return; }
+  const { flags, dupCells } = analyze();
+  if (view === "month") return renderMonth(flags);
+  const ws = weeks(), isDay = view === "day";
+  if (isDay) { if (dayIdx < 0) dayIdx = todayIdx(); dayIdx = Math.max(0, Math.min(dayIdx, days.length - 1)); weekIdx = Math.max(0, ws.indexOf(weekStart(days[dayIdx].date))); }
+  weekIdx = Math.max(0, Math.min(weekIdx, ws.length - 1));
+  const list = isDay ? [days[dayIdx]] : days.filter(x => weekStart(x.date) === ws[weekIdx]);
+  monthIdx = Math.max(0, months().indexOf(list[0].date.slice(0, 7)));
+  board.className = "board" + (isDay ? " single" : "");
+  if (isDay) { $("prev").disabled = dayIdx === 0; $("next").disabled = dayIdx === days.length - 1; $("weeklabel").textContent = dayName(list[0].dow) + " " + short(list[0].date); }
+  else { $("prev").disabled = weekIdx === 0; $("next").disabled = weekIdx === ws.length - 1; $("weeklabel").textContent = L("שבוע") + " " + short(list[0].date) + " – " + short(list[list.length - 1].date); }
+  // summary
+  const svc = list.filter(x => !x.tuesday), total = svc.reduce((a, x) => a + dayCost(x), 0), nIss = list.reduce((a, x) => a + flags[x.id].length, 0);
+  const sum = $("summary");
+  sum.innerHTML = `<button class="pill rbtn" data-a="budget" aria-expanded="${budgetOpen}">${isDay ? tx("עלות יום: ", "Day cost: ", "Себестоимость дня: ") : tx("עלות שבוע: ", "Week cost: ", "Себестоимость недели: ")}${nis(total)}${isDay ? "" : " · " + tx("ממוצע ", "avg ", "в среднем ") + nis(svc.length ? total / svc.length : 0) + tx(" ליום", " a day", " в день")} · ${L("תקציב")} ${budgetOpen ? "▴" : "▾"}</button>`
+    + `<span class="pill">${tx("תקרה יומית: ", "Daily cap: ", "Дневной лимит: ")}${nis(S.cap)}</span>`
+    + `<button class="pill rbtn${nIss ? " warn" : ""}" data-a="rules" aria-expanded="${rulesOpen}">${nIss ? nIss + tx(" התראות", " alerts", " предупреждений") : tx("כל הכללים מתקיימים", "All rules met", "Все правила соблюдены")} ${rulesOpen ? "▴" : "▾"}</button>`
+    + (isDay ? "" : `<button class="pill rbtn solid" data-a="weekprint">🖨 ${tx("הדפסת תפריט שבועי", "Print weekly menu", "Печать меню недели")}</button>`)
+    + `<button class="pill rbtn solid" data-a="swprint">🥪 ${tx("הדפסת כריכים", "Print sandwiches", "Печать сэндвичей")}</button>`;
+  if (rulesOpen) sum.insertAdjacentHTML("afterend", rulesHTML(list, flags));
+  if (budgetOpen) sum.insertAdjacentHTML("afterend", budgetHTML(list, isDay ? "day" : "week"));
+  $("issues").innerHTML = list.flatMap(x => flags[x.id].map(f => `<li class="${f.lvl === "bad" ? "bad" : ""}">${(f.k === "cost" || f.k === "dup") ? `<button class="flagbtn" data-a="flag" data-id="${x.id}" data-k="${f.k}">${esc(dayName(x.dow) + " " + short(x.date) + ": " + f.txt)} – ${tx("למה?", "why?", "почему?")}</button>` : esc(dayName(x.dow) + " " + short(x.date) + ": " + f.txt)}</li>`)).join("");
+  board.innerHTML = list.map(x => dayCard(x, flags, dupCells)).join("");
+  const ta = board.querySelector("textarea"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+}
+function clearTop(label) { $("summary").innerHTML = ""; $("issues").innerHTML = ""; $("weeklabel").textContent = label; $("prev").disabled = true; $("next").disabled = true; }
+
+function dayCard(x, flags, dupCells) {
+  const rel = relDay(x.id), cost = dayCost(x);
+  const badge = `<span class="dbadge"><b>${+x.date.slice(8, 10)}</b><i>${esc(MON[lang][+x.date.slice(5, 7) - 1].slice(0, 3))}${lang === "he" ? "׳" : ""}</i></span>`;
+  const relTag = rel ? `<span class="reltag${rel === "today" ? " now" : ""}">${L(rel === "today" ? "היום" : rel === "tomorrow" ? "מחר" : "הבא בתור")}</span>` : "";
+  const costEl = x.tuesday ? `<div class="cost">${L("כריכים בלבד")}</div>` : `<button class="cost${cost > S.cap ? " over" : ""}" data-a="sheet" data-id="${x.id}" data-k="cost" title="${esc(tx("פירוט העלות", "Cost breakdown", "Детали себестоимости"))}">${nis(cost)}</button>`;
+  let head = `<div class="dayhead"><div class="daytop"><div class="dayname">${badge}${esc(dayName(x.dow))}${relTag}</div>${costEl}</div>`;
+  if (!x.tuesday) { const r = cost / S.cap; head += `<div class="cbar ${r > 1 ? "over" : r >= .9 ? "near" : "okb"}" title="${Math.round(r * 100)}%"><span style="width:${Math.min(100, r * 100)}%"></span></div>`;
+    head += `<label class="diners"><span>${L("סועדים")}</span><input type="text" inputmode="numeric" value="${x.diners || S.diners}" data-diners="${x.id}"></label>`; }
+  const nd = (DOCS[x.id] || []).length;
+  head += `<div class="daybtns"><button class="printbtn" data-a="sheet" data-id="${x.id}" data-k="menu">🖨 ${L("הדפסה")}</button>`
+    + (x.tuesday ? "" : `<button class="printbtn" data-a="sheet" data-id="${x.id}" data-k="order">${L("הזמנות")}</button><button class="printbtn" data-a="sheet" data-id="${x.id}" data-k="prep">${L("הכנות")}</button>`)
+    + `<button class="printbtn" data-a="sheet" data-id="${x.id}" data-k="docs">${L("תעודות")}${nd ? " (" + nd + ")" : ""}</button>`
+    + (x.tuesday ? "" : `<button class="printbtn" data-a="sheet" data-id="${x.id}" data-k="waste">${L("פחת")}</button>`)
+    + `<button class="printbtn imgbtn" data-a="img" data-id="${x.id}">🖼 ${L("תמונה")}</button><a class="printbtn wabtn" href="${waLink(menuText(x))}" target="_blank" rel="noopener" title="${esc(tx("שליחת התפריט בוואטסאפ", "Send the menu on WhatsApp", "Отправить меню в WhatsApp"))}" aria-label="${esc(L("וואטסאפ"))}">${WAICON}</a>`
+    + `</div></div>`;
+  const fl = `<div class="flags">${flags[x.id].map(f => { const click = f.k === "cost" || f.k === "dup"; return click ? `<button class="pill ${f.lvl} pbtn" data-a="flag" data-id="${x.id}" data-k="${f.k}">${esc(f.txt)} ›</button>` : `<span class="pill ${f.lvl}">${esc(f.txt)}</span>`; }).join("")}</div>`;
+  const secs = SECTIONS.map(([title, rows]) => {
+    if (x.tuesday && title !== "כריכים") return "";
+    return `<div class="sect"><h3>${esc(L(title))}</h3>` + rows.map(([f, lab]) => {
+      const labEl = (!x.tuesday && COST_F.includes(f)) ? `<button class="lab labbtn" data-a="tree" data-id="${x.id}" data-f="${f}" title="${esc(L("עץ מוצר"))}">${esc(L(lab))}</button>` : `<div class="lab">${esc(L(lab))}</div>`;
+      if (editing && editing.id === x.id && editing.f === f) {
+        const pool = POOLF[f] ? bankOf(POOLF[f]) : [];
+        const sugs = pool.filter(s => s !== x[f]).slice(0, 8).map(s => `<button class="sug" data-a="sug" data-v="${esc(s)}">${esc(nm(s))}</button>`).join("");
+        return `<div class="row">${labEl}<div><textarea id="edit-ta">${esc(x[f] || "")}</textarea>${sugs ? `<div class="sugs">${sugs}</div>` : ""}<div class="edit-actions"><button class="btn primary" data-a="save">${L("שמירה")}</button><button class="btn" data-a="cancel">${L("ביטול")}</button></div></div></div>`;
+      }
+      const t = (x[f] || "").trim();
+      return `<div class="row">${labEl}<button class="cell${t ? "" : " empty"}${dupCells.has(x.id + "|" + f) ? " dup" : ""}" data-a="edit" data-id="${x.id}" data-f="${f}">${t ? esc(nm(t)) : L("להוספה")}</button></div>`;
+    }).join("") + `</div>`;
+  }).join("");
+  return `<article class="day${x.tuesday ? " tue" : ""}${rel === "today" ? " today" : ""}" data-day="${x.id}">${head}${fl}${secs}</article>`;
+}
+
+function rulesHTML(list, flags) {
+  const cnt = k => list.reduce((a, x) => a + flags[x.id].filter(f => f.k === k).length, 0);
+  const R = [["dup", tx("ספיישל לא חוזר באותו חודש", "A special does not repeat in the same month", "Блюдо дня не повторяется в течение месяца")], ["tuna", tx("טונה לכל היותר פעם בשבוע", "Tuna at most once a week", "Тунец не чаще раза в неделю")], ["cost", tx("עלות יומית עד התקרה – ", "Daily cost up to the cap – ", "Себестоимость дня до лимита – ") + nis(S.cap)]];
+  return `<section class="rules"><h3>${tx("הכללים של התפריט", "Menu rules", "Правила меню")}</h3><ul>${R.map(([k, t]) => { const n = cnt(k); return `<li><span class="rmark ${n ? "bad" : "ok"}">${n ? "✕ " + n : "✓"}</span>${esc(t)}</li>`; }).join("")}</ul></section>`;
+}
+
+function renderMonth(flags) {
+  const ms = months(); monthIdx = Math.max(0, Math.min(monthIdx, ms.length - 1));
+  const m = ms[monthIdx], list = days.filter(x => x.date.slice(0, 7) === m);
+  $("prev").disabled = monthIdx === 0; $("next").disabled = monthIdx === ms.length - 1;
+  const [y, mm] = m.split("-").map(Number); $("weeklabel").textContent = MON[lang][mm - 1] + " " + y;
+  const svc = list.filter(x => !x.tuesday), total = svc.reduce((a, x) => a + dayCost(x), 0);
+  $("summary").innerHTML = `<button class="pill rbtn" data-a="budget" aria-expanded="${budgetOpen}">${tx("עלות חודש לפי התכנון: ", "Month cost as planned: ", "Себестоимость месяца по плану: ")}${nis(total)} · ${svc.length} ${tx("ימי סרוויס", "service days", "рабочих дней")} · ${L("תקציב")} ${budgetOpen ? "▴" : "▾"}</button>`;
+  if (budgetOpen) $("summary").insertAdjacentHTML("afterend", budgetHTML(list, "month"));
+  $("issues").innerHTML = "";
+  const byWeek = {}; list.forEach(x => { const w = weekStart(x.date); (byWeek[w] = byWeek[w] || {})[x.dow] = x; });
+  let g = DAYN[lang].map(n => `<div class="mhead">${esc(n)}</div>`).join("");
+  Object.keys(byWeek).sort().forEach(w => { for (let i = 0; i < 5; i++) { const x = byWeek[w][i];
+    if (!x) { g += `<div class="mcell blank"></div>`; continue; }
+    const c = dayCost(x); const lines = x.tuesday ? [[L("חלבון"), x.swp], [L("טבעוני"), x.swv]] : [[L("חם 1"), x.hot1], [L("חם 2"), x.hot2], [L("קר 1"), x.cold1], [L("קר 2"), x.cold2]];
+    const fl = flags[x.id];
+    g += `<button class="mcell${x.tuesday ? " tue" : ""}" data-a="openweek" data-id="${x.id}"><div class="mtop"><span class="mdate">${short(x.date)}</span><span class="cost${c > S.cap ? " over" : ""}">${x.tuesday ? L("כריכים") : nis(c)}</span></div>`
+      + lines.filter(l => l[1]).map(([l, t]) => `<div class="mline"><b>${esc(l)}: </b>${esc(nm(t).split(" – ")[0].split(",")[0])}</div>`).join("")
+      + (fl.length ? `<div class="mflag${fl.some(z => z.lvl === "bad") ? " bad" : ""}">${esc(fl.map(z => z.txt).join(" · "))}</div>` : "") + `</button>`;
+  } });
+  $("board").className = "board plain"; $("board").innerHTML = `<div class="month">${g}</div>`;
+}
+
+// ---------- sheets (one day) ----------
+function backBar(extra) { return `<div class="sheetbar topbar"><button class="btn" data-a="back">${lang === "he" ? "→ " : "← "}${L("חזרה ללוח")}</button>${extra || ""}</div>`; }
+function table(heads, rows) { return `<div class="ftable-wrap"><table class="ftable"><tr>${heads.map(h => `<th>${esc(h)}</th>`).join("")}</tr>${rows}</table></div>`; }
+function sheetHTML() {
+  const x = days.find(y => y.id === printDay); if (!x) { printDay = null; return ""; }
+  const when = `<div class="when">${esc(dateTxt(x))}${x.tuesday ? "" : " · " + (x.diners || S.diners) + " " + L("סועדים")}</div>`;
+  const pr = `<button class="btn primary" data-a="print">🖨 ${L("הדפסה")}</button>`;
+  if (printKind === "menu") {
+    let b = `<h2>${esc(nm(S.name))} – ${L("ארוחת בוקר")}</h2>${when}`;
+    SECTIONS.forEach(([t, rows]) => { const items = rows.filter(([f]) => (x[f] || "").trim()); if (!items.length) return;
+      b += `<h4>${esc(L(t))}</h4>` + items.map(([f, l]) => `<div class="it"><span>${esc(L(l))}</span><span>${esc(nm(x[f].trim()))}</span></div>`).join(""); });
+    return `<article class="sheet">${backBar(`<a class="btn wa" href="${waLink(menuText(x))}" target="_blank" rel="noopener">${WAICON}&nbsp;${L("וואטסאפ")}</a><button class="btn" data-a="img" data-id="${x.id}">🖼 ${L("תמונה")}</button>` + pr)}${b}<p class="sheetnote">${tx("התפריט בשפה שנבחרה למעלה (עב / EN / RU).", "The menu prints in the language chosen at the top (HE / EN / RU).", "Меню печатается на языке, выбранном вверху (HE / EN / RU).")}</p></article>`;
+  }
+  if (printKind === "prep") {
+    let b = `<h2>${L("הכנות")}</h2>${when}`; const missing = [];
+    COST_F.forEach(f => { const t = (x[f] || "").trim(); if (!t) return; const tr = TREE[t]; if (!tr) { missing.push(t); return; }
+      b += `<h4>${esc(L(SEC_LAB[f]))} – ${esc(nm(t))}</h4>` + table(["✓", L("רכיב"), L("כמות"), L("יחידה")], tr.map(([i, q, u]) => `<tr><td><input type="checkbox" aria-label="${esc(nm(i))}"></td><td>${esc(nm(i))}</td><td class="q">${fmtQ(q * (x.diners || S.diners) / 300)}</td><td>${esc(nm(u))}</td></tr>`).join("")); });
+    if (missing.length) b += `<div class="notice">${tx("למנות האלה עוד אין עץ מוצר, ולכן הן לא בטופס: ", "These dishes have no product tree yet, so they are not on the form: ", "У этих блюд ещё нет техкарты, поэтому их нет в форме: ")}${missing.map(m => esc(nm(m))).join(" · ")}</div>`;
+    return `<article class="sheet">${backBar(pr)}${b}</article>`;
+  }
+  if (printKind === "order") {
+    const agg = {}; const sc = (x.diners || S.diners) / 300;
+    COST_F.forEach(f => { const tr = TREE[(x[f] || "").trim()]; if (tr) tr.forEach(([i, q]) => agg[i] = (agg[i] || 0) + q * sc); });
+    const groups = {};
+    if (orderMode === "dish") COST_F.forEach(f => { const t = (x[f] || "").trim(), tr = TREE[t]; if (!tr) return; groups[L(SEC_LAB[f]) + " – " + nm(t)] = tr.map(([i, q]) => { const it = ITEMS[i] || { u: "", p: 0 }; return { i, q: q * sc, u: it.u, p: it.p }; }); });
+    else Object.entries(agg).forEach(([i, q]) => { const it = ITEMS[i] || { u: "", p: 0, c: "יבשים ושימורים" }; const k = orderMode === "sup" ? supOf(i) : it.c; (groups[k] = groups[k] || []).push({ i, q, u: it.u, p: it.p }); });
+    let tot = 0;
+    const seg = `<div class="btabs">${[["cat", tx("לפי קטגוריה", "By category", "По категориям")], ["sup", tx("לפי ספק", "By supplier", "По поставщикам")], ["dish", tx("לפי מנה", "By dish", "По блюдам")]].map(([k, n]) => `<button class="btab" data-a="omode" data-m="${k}" aria-selected="${orderMode === k}">${n}</button>`).join("")}</div>`;
+    let b = `<h2>${L("הזמנות")}</h2>${when}${seg}`;
+    Object.entries(groups).forEach(([c, rows]) => {
+      const sorted = rows.sort((a, z) => a.i.localeCompare(z.i, "he")); const st = sorted.reduce((a, r) => a + r.p * r.q, 0);
+      const wa = orderMode === "sup" ? ` <a class="printbtn wabtn" href="${waLink(tx("הזמנה ל", "Order for ", "Заказ на ") + dateTxt(x) + " – " + nm(S.name) + "\n" + sorted.map(r => "• " + nm(r.i) + " " + fmtQ(r.q) + " " + nm(r.u)).join("\n"))}" target="_blank" rel="noopener" title="${esc(tx("שליחת ההזמנה לספק בוואטסאפ", "Send the order to the supplier on WhatsApp", "Отправить заказ поставщику в WhatsApp"))}">${WAICON}</a>` : "";
+      b += `<h4>${esc(orderMode === "dish" ? c : nm(c))}${wa}</h4>` + table(["✓", L("רכיב"), L("כמות"), L("יחידה"), L("מחיר ליחידה"), L("סה\"כ")], sorted.map(r => { tot += r.p * r.q; return `<tr><td><input type="checkbox"></td><td>${esc(nm(r.i))}</td><td class="q">${fmtQ(r.q)}</td><td>${esc(nm(r.u))}</td><td class="num">${fmtQ(r.p)} ₪</td><td class="q">${nis(r.p * r.q)}</td></tr>`; }).join("") + `<tr class="sub"><td colspan="5">${L("סה\"כ")}</td><td class="q">${nis(st)}</td></tr>`);
+    });
+    if (!Object.keys(groups).length) b += `<div class="notice">${tx("אין עדיין עצי מוצר למנות של היום.", "No product trees for today's dishes yet.", "Для блюд дня ещё нет техкарт.")}</div>`;
+    b += `<div class="ctotal"><span class="pill">${tx("סה\"כ להזמנה: ", "Order total: ", "Итого к заказу: ")}${nis(tot)}</span></div><p class="sheetnote">${tx("ההזמנה נבנית מעצי המוצר של המנות. מנה בלי עץ מוצר לא נכנסת להזמנה.", "The order is built from the dishes' product trees. A dish without a tree is not ordered.", "Заказ собирается из техкарт блюд. Блюдо без техкарты в заказ не попадает.")}</p>`;
+    return `<article class="sheet">${backBar(pr)}${b}</article>`;
+  }
+  if (printKind === "cost") {
+    const c = dayCost(x); let rows = "";
+    COST_F.forEach(f => { const t = (x[f] || "").trim(); if (!t) return; const dc = dishCost(x, f); const tr = TREE[t];
+      rows += `<tr class="dish"><td colspan="4">${esc(L(SEC_LAB[f]))} – ${esc(nm(t))}${dc.est ? ` <span class="est">${L("הערכה")}</span>` : ""}${TAUTO[t] ? ` <span class="est">${L("חושב אוטומטית")}</span>` : ""}</td></tr>`;
+      if (tr) tr.forEach(([i, q, u]) => { const it = ITEMS[i]; const qq = q * (x.diners || S.diners) / 300; rows += `<tr><td>${esc(nm(i))}</td><td class="num">${fmtQ(qq)} ${esc(nm(u))}</td><td class="num">${it ? fmtQ(it.p) + " ₪" : "—"}</td><td class="q">${nis(it ? it.p * qq : 0)}</td></tr>`; });
+      rows += `<tr class="sub"><td>${tx("סה\"כ למנה", "Dish total", "Итого за блюдо")}</td><td></td><td></td><td class="q">${nis(dc.v)}</td></tr>`; });
+    rows += `<tr class="sub"><td>${tx("סה\"כ ליום", "Day total", "Итого за день")}</td><td></td><td></td><td class="q">${nis(c)}</td></tr>`;
+    const over = c - S.cap; let why = "";
+    if (over > -S.cap * 0.1) {
+      const sc = (x.diners || S.diners) / 300, ls = [], ds = [];
+      COST_F.forEach(f => { const t = (x[f] || "").trim(); if (!t) return; ds.push([f, t, dishCost(x, f).v]); const tr = TREE[t]; if (tr) tr.forEach(([i, q, u], ix) => { const it = ITEMS[i]; if (it) ls.push({ f, t, i, u, q, ix, v: it.p * q * sc, p: it.p }); }); });
+      ls.sort((a, z) => z.v - a.v); ds.sort((a, z) => z[2] - a[2]);
+      why = `<section class="why${over > 0 ? " bad" : ""}"><h4>${over > 0 ? tx("למה היום מעל התקרה? חריגה של ", "Why is today over the cap? Over by ", "Почему день выше лимита? Перерасход ") + nis(over) : tx("היום קרוב לתקרה – נשארו ", "Today is close to the cap – room left: ", "День близок к лимиту – осталось ") + nis(-over)}</h4><p class="rsub">${tx("המנות היקרות: ", "Most expensive dishes: ", "Самые дорогие блюда: ")}${ds.slice(0, 3).map(([f, t, v]) => esc(L(SEC_LAB[f])) + " " + nis(v)).join(" · ")}</p>`
+        + table([L("מנה"), L("רכיב"), L("כמות"), L("סה\"כ"), ""], ls.slice(0, 6).map(z => {
+          let hint = "";
+          if (over > 0 && z.p > 0) { const nq = Math.max(0, Math.ceil((z.q - over / z.p / sc) * 10) / 10); if (nq > 0 && nq < z.q) hint = `<div class="hint">${tx("הורדה ל-", "Lowering to ", "Снижение до ") + fmtQ(nq) + " " + esc(nm(z.u)) + tx(" (ל-300) מחזירה מתחת לתקרה", " (per 300) brings the day under the cap", " (на 300) вернёт день под лимит")}</div><button class="btn" data-a="applyq" data-t="${esc(z.t)}" data-ix="${z.ix}" data-q="${nq}">${tx("להוריד", "Lower it", "Снизить")}</button>`; }
+          return `<tr><td>${esc(L(SEC_LAB[z.f]))}</td><td>${esc(nm(z.i))}</td><td class="num">${fmtQ(z.q * sc)} ${esc(nm(z.u))}</td><td class="q">${nis(z.v)}</td><td>${hint}</td></tr>`;
+        }).join("")) + `</section>`;
+    }
+    return `<article class="sheet">${backBar(pr)}<h2>${tx("פירוט עלות יומית", "Daily cost breakdown", "Детали себестоимости дня")}</h2>${when}<div class="ctotal"><span class="pill${over > 0 ? " bad" : ""}">${L("סה\"כ")}: ${nis(c)}</span><span class="pill${over > 0 ? " bad" : ""}">${over > 0 ? tx("מעל התקרה ב-", "Over the cap by ", "Выше лимита на ") + nis(over) : tx("מרווח מהתקרה: ", "Room under the cap: ", "Запас до лимита: ") + nis(-over)}</span></div>${why}${table([L("רכיב"), L("כמות"), L("מחיר ליחידה"), L("סה\"כ")], rows)}<p class="sheetnote">${tx("כמות × מחיר ליחידה לפני מע\"מ. לחיצה על שם העמדה בכרטיס היום פותחת את עץ המוצר לעריכה. מנה שמסומנת 'הערכה' עוד אין לה עץ מוצר.", "Quantity × unit price before VAT. Tap a station name on the day card to edit its product tree. A dish marked 'estimate' has no tree yet.", "Количество × цена без НДС. Нажмите на название позиции в карточке дня, чтобы изменить техкарту. У блюда с пометкой «оценка» ещё нет техкарты.")}</p></article>`;
+  }
+  if (printKind === "waste") {
+    const sc = (x.diners || S.diners); let dayTot = 0;
+    const rows = COST_F.filter(f => f !== "crudite" && (x[f] || "").trim()).map(f => { const w = (WASTE[x.id] || {})[f] || {}; const v = wasteVal(x, f); if (v != null) dayTot += v;
+      return `<tr><td>${esc(L(SEC_LAB[f]))}<br><small>${esc(nm(x[f]))}</small></td><td class="num">${nis(dishCost(x, f).v)}</td><td><input class="tinp" inputmode="numeric" data-w="${x.id}" data-wf="${f}" data-wk="p" value="${w.p ?? ""}" placeholder="${sc}"></td><td><input class="tinp" inputmode="numeric" data-w="${x.id}" data-wf="${f}" data-wk="l" value="${w.l ?? ""}"></td><td class="q">${v == null ? "—" : nis(v)}</td></tr>`; }).join("");
+    return `<article class="sheet">${backBar(pr)}<h2>${tx("טופס פחת", "Waste form", "Форма потерь")}</h2>${when}<p class="sheetnote">${tx("כמה מנות הוכנו וכמה נשארו. שווי הפחת = עלות המנה × החלק שנשאר.", "How many portions were made and how many were left. Waste value = dish cost × share left.", "Сколько порций приготовлено и сколько осталось. Стоимость потерь = себестоимость × доля остатка.")}</p>${table([L("מנה"), L("עלות"), tx("הוכנו (מנות)", "Made (portions)", "Приготовлено"), tx("נשארו (מנות)", "Left (portions)", "Осталось"), tx("שווי פחת", "Waste value", "Стоимость потерь")], rows + `<tr class="sub"><td colspan="4">${tx("פחת היום", "Waste today", "Потери за день")}</td><td class="q">${nis(dayTot)}</td></tr>`)}</article>`;
+  }
+  if (printKind === "docs") {
+    const list = DOCS[x.id] || [];
+    const cards = list.map((d, ix) => `<div class="doccard"><a href="/_blob/${esc(d.id)}" target="_blank" rel="noopener">${/^image\//.test(d.type) ? `<img src="/_blob/${esc(d.id)}" alt="${esc(d.name)}">` : `<div class="docpdf">PDF</div>`}</a><span class="tsub">${esc(d.name)}</span><select data-docsup="${ix}">${["", ...SUPS].map(s => `<option value="${esc(s)}"${s === (d.sup || "") ? " selected" : ""}>${s ? esc(nm(s)) : tx("ספק?", "Supplier?", "Поставщик?")}</option>`).join("")}</select><button class="btn del" data-a="deldoc" data-ix="${ix}">🗑 ${L("מחיקה")}</button></div>`).join("");
+    return `<article class="sheet">${backBar()}<h2>${L("תעודות")}</h2>${when}<label class="docdrop">📷 ${tx("צילום או בחירת תעודת משלוח / חשבונית", "Take a photo or choose a delivery note / invoice", "Сфотографируйте или выберите накладную / счёт")}<input type="file" id="docfile" accept="image/*,application/pdf" multiple></label>${list.length ? `<div class="docgrid">${cards}</div>` : `<p class="sheetnote">${tx("עוד לא הועלו תעודות ליום הזה.", "No documents for this day yet.", "За этот день документов ещё нет.")}</p>`}</article>`;
+  }
+  return "";
+}
+const SEC_LAB = { veg: "סלט ירקות", crudite: "קרודיטה", lettuce: "סלט חסה", legume: "סלט קטניה", hot1: "חם 1", hot2: "חם 2", cold1: "קר 1", cold2: "קר 2", other1: "אחר / מרק", other2: "אחר" };
+function wasteVal(x, f) { const w = (WASTE[x.id] || {})[f] || {}; if (!(w.p > 0)) return null; return dishCost(x, f).v * Math.min(1, (w.l || 0) / w.p); }
+
+// ---------- waste report ----------
+function wasteReportHTML() {
+  const ws = weeks(), ms = months();
+  let list, label;
+  if (wrMode === "month") { monthIdx = Math.max(0, Math.min(monthIdx, ms.length - 1)); list = days.filter(x => x.date.slice(0, 7) === ms[monthIdx]); const [y, m] = ms[monthIdx].split("-").map(Number); label = MON[lang][m - 1] + " " + y; $("prev").disabled = monthIdx === 0; $("next").disabled = monthIdx === ms.length - 1; }
+  else { weekIdx = Math.max(0, Math.min(weekIdx, ws.length - 1)); list = days.filter(x => weekStart(x.date) === ws[weekIdx]); label = L("שבוע") + " " + short(list[0].date) + " – " + short(list[list.length - 1].date); $("prev").disabled = weekIdx === 0; $("next").disabled = weekIdx === ws.length - 1; }
+  $("weeklabel").textContent = label; $("summary").innerHTML = ""; $("issues").innerHTML = "";
+  let tot = 0; const per = {}; const perDay = [];
+  list.forEach(x => { let d = 0; COST_F.forEach(f => { const v = wasteVal(x, f); if (v != null) { d += v; const k = (x[f] || "").trim(); per[k] = (per[k] || 0) + v; } }); tot += d; if (!x.tuesday) perDay.push([x, d]); });
+  const top = Object.entries(per).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const seg = `<div class="btabs"><button class="btab" data-a="wrmode" data-m="week" aria-selected="${wrMode === "week"}">${L("שבוע")}</button><button class="btab" data-a="wrmode" data-m="month" aria-selected="${wrMode === "month"}">${L("חודש")}</button></div>`;
+  return `<article class="sheet">${backBar()}<h2>${L("דוח פחת")}</h2><div class="when">${esc(label)}</div>${seg}<div class="ctotal"><span class="pill${tot > 0 ? " warn" : ""}">${tx("שווי פחת: ", "Waste value: ", "Стоимость потерь: ")}${nis(tot)}</span></div>`
+    + table([L("יום"), tx("שווי פחת", "Waste value", "Стоимость потерь"), ""], perDay.map(([x, d]) => `<tr><td>${esc(dayName(x.dow) + " " + short(x.date))}</td><td class="q">${d ? nis(d) : "—"}</td><td><button class="printbtn" data-a="sheet" data-id="${x.id}" data-k="waste">${L("פחת")}</button></td></tr>`).join(""))
+    + (top.length ? `<h4>${tx("המנות עם הפחת הגבוה", "Dishes with the most waste", "Блюда с наибольшими потерями")}</h4>` + table([L("מנה"), L("סה\"כ")], top.map(([k, v]) => `<tr><td>${esc(nm(k))}</td><td class="q">${nis(v)}</td></tr>`).join("")) : `<p class="sheetnote">${tx("עוד לא הוזן פחת בתקופה הזו. נכנסים ל'פחת' בכרטיס של יום.", "No waste entered for this period yet. Open 'Waste' on a day card.", "Потери за этот период ещё не внесены. Откройте «Потери» в карточке дня.")}</p>`)
+    + `</article>`;
+}
+
+// ---------- dish bank ----------
+function bankHTML() {
+  const used = new Set(days.flatMap(x => DISH_FIELDS.map(f => (x[f] || "").trim())).filter(Boolean));
+  const term = bankQ.trim();
+  const tabs = BCATS.map(([c, he, en, ru]) => `<button class="btab" role="tab" data-a="bcat" data-c="${c}" aria-selected="${!term && bankCat === c}">${esc(tx(he, en, ru))} <span class="cnt">${bankOf(c).length}</span></button>`).join("");
+  const row = (t, c) => `<div class="brow${used.has(t) ? " used" : ""}"><button class="btxt" data-a="btree" data-t="${esc(t)}">${esc(nm(t))}</button><div class="bmeta">${TREE[t] ? `<span class="mini on">${L("עץ מוצר")}</span>` : ""}${used.has(t) ? `<span class="mini">${L("בתפריט")}</span>` : ""}</div></div>`;
+  let body = "";
+  if (term) { BCATS.forEach(([c, he, en, ru]) => { const hits = bankOf(c).filter(t => t.includes(term) || nm(t).toLowerCase().includes(term.toLowerCase())); if (hits.length) body += `<h3>${esc(tx(he, en, ru))} · ${hits.length}</h3><div class="blist">${hits.map(t => row(t, c)).join("")}</div>`; }); if (!body) body = `<div class="notice">${tx("לא נמצאו מנות", "No dishes found", "Блюда не найдены")}</div>`; }
+  else body = `<div class="blist">${bankOf(bankCat).map(t => row(t, bankCat)).join("")}</div><div class="addrow"><input id="bank-add" placeholder="${esc(tx("הוספת מנה חדשה לקטגוריה", "Add a new dish to this category", "Добавить новое блюдо в категорию"))}"><button class="btn primary" data-a="bankadd">${L("הוספה")}</button></div>`;
+  return `<section class="bank2">${backBar()}<input id="bankq" type="search" class="bsearch" placeholder="${esc(tx("חיפוש בכל הבנק – למשל: שקשוקה, בטטה", "Search the whole bank – e.g. shakshuka", "Поиск по всему банку – например, шакшука"))}" value="${esc(bankQ)}"><div class="btabs" role="tablist">${tabs}</div>${body}<p class="sheetnote">${tx("לחיצה על מנה פותחת את עץ המוצר שלה. מנה חדשה מופיעה מיד כהצעה בעריכת התא המתאים בלוח.", "Tap a dish to open its product tree. A new dish shows up right away as a suggestion when editing the matching cell.", "Нажмите на блюдо, чтобы открыть техкарту. Новое блюдо сразу появится в подсказках при редактировании ячейки.")}</p></section>`;
+}
+
+// ---------- catalog ----------
+function catalogHTML() {
+  const term = catQ.trim().toLowerCase(); const groups = {};
+  Object.values(ITEMS).filter(i => !term || i.n.includes(term) || nm(i.n).toLowerCase().includes(term)).forEach(i => (groups[i.c] = groups[i.c] || []).push(i));
+  const useCnt = {}; Object.values(TREE).forEach(t => t.forEach(([i]) => useCnt[i] = (useCnt[i] || 0) + 1));
+  let b = "";
+  Object.entries(groups).forEach(([c, list]) => { b += `<h4>${esc(nm(c))} (${list.length})</h4>` + table([L("רכיב"), L("מחיר ליחידה"), L("יחידה"), L("ספק"), tx("בעצי מוצר", "In trees", "В техкартах")], list.map(i => `<tr><td>${esc(nm(i.n))}</td><td><input class="tinp" inputmode="decimal" data-price="${esc(i.n)}" value="${i.p}"> ₪</td><td>${esc(nm(i.u))}</td><td><select data-isup="${esc(i.n)}">${SUPS.map(s => `<option value="${esc(s)}"${s === supOf(i.n) ? " selected" : ""}>${esc(nm(s))}</option>`).join("")}</select></td><td class="num">${useCnt[i.n] || "–"}</td></tr>`).join("")); });
+  return `<article class="sheet">${backBar()}<h2>${L("קטלוג מוצרים")}</h2><div class="when">${Object.keys(ITEMS).length} ${tx("מוצרים · מחירים לפני מע\"מ", "products · prices before VAT", "продуктов · цены без НДС")}</div><input id="catq" type="search" class="bsearch" placeholder="${esc(tx("חיפוש רכיב", "Search an ingredient", "Поиск продукта"))}" value="${esc(catQ)}">${b}<div class="addrow"><input id="cat-n" placeholder="${esc(tx("רכיב חדש", "New ingredient", "Новый продукт"))}"><input id="cat-p" inputmode="decimal" placeholder="₪" style="flex:0 1 90px"><select id="cat-u">${["קג", "ליטר", "יח", "אגד", "קופסה"].map(u => `<option value="${u}">${esc(nm(u))}</option>`).join("")}</select><select id="cat-c">${[...new Set(Object.values(ITEMS).map(i => i.c))].map(c => `<option value="${esc(c)}">${esc(nm(c))}</option>`).join("")}</select><button class="btn primary" data-a="catadd">+ ${L("הוספה")}</button></div><p class="sheetnote">${tx("שינוי מחיר כאן מעדכן את כל עצי המוצר, העלויות וההזמנות בלוח.", "A price change here updates every product tree, cost and order on the board.", "Изменение цены здесь обновляет все техкарты, себестоимость и заказы.")}</p></article>`;
+}
+
+// ---------- settings ----------
+function settingsHTML() {
+  return `<article class="sheet" style="max-width:640px">${backBar()}<h2>${L("הגדרות")}</h2>
+    <div class="fq"><label>${tx("שם המטבח", "Kitchen name", "Название кухни")}</label><input class="tinp w" id="s-name" value="${esc(S.name)}"></div>
+    <div class="fq"><label>${tx("מספר סועדים ברירת מחדל", "Default number of diners", "Количество гостей по умолчанию")}</label><input class="tinp" id="s-diners" inputmode="numeric" value="${S.diners}"></div>
+    <div class="fq"><label>${tx("תקרת עלות יומית (₪)", "Daily cost cap (₪)", "Дневной лимит (₪)")}</label><input class="tinp" id="s-cap" inputmode="numeric" value="${S.cap}"></div>
+    <div class="sheetbar" style="justify-content:flex-start"><button class="btn del" data-a="reset">${tx("איפוס לנתוני הדוגמה", "Reset to sample data", "Сбросить к примерным данным")}</button></div>
+    <p class="sheetnote">${tx("השינויים נשמרים במכשיר הזה בלבד. סנכרון בין מכשירים וסניפים יגיע עם מסד הנתונים.", "Changes are saved on this device only. Sync between devices and branches comes with the database.", "Изменения сохраняются только на этом устройстве. Синхронизация между устройствами и филиалами появится с базой данных.")}</p></article>`;
+}
+
+// ---------- feedback ----------
+const FB_Q = [
+  ["על יום העבודה", "איך נראה אצלכם יום עבודה רגיל, מההזמנה הראשונה ועד הסגירה?", "מה הייתם מדלגים עליו בדמו, ומה חסר לכם?", "איך אתם יודעים היום כמה להכין של כל מנה? מה הייתם רוצים שיחשב לכם?", "איפה נתקעתם כשניסיתם להבין איך עובדים עם הלוח?"],
+  ["על התפריט והמנות", "כמה עמדות יש לכם, ואיך הייתם קוראים להן?", "האם התפריט שלכם משתנה כל יום, כל שבוע או כל חודש?", "איך אתם מוסיפים מנה חדשה היום, ומי מחליט על זה?", "האם מידע על אלרגנים או על מנות צמחוניות וטבעוניות חשוב לכם?"],
+  ["על עלויות ומחירים", "איך אתם מחשבים היום עלות למנה? עם אקסל, בראש, או עם מערכת?", "כמה פעמים בחודש המחירים של הספקים משתנים?", "האם שווי הפחת מספיק לכם, או שאתם צריכים פירוט אחר?"],
+  ["על תעודות ושיתוף", "איך אתם מקבלים היום תעודות משלוח וחשבוניות? בנייר, בוואטסאפ, במייל?", "מי צריך לגשת לנתונים: השף, המנהל, החשבונאי?"],
+  ["על המחיר והמכירה", "כמה הייתם מוכנים לשלם על כלי כזה, ומה הייתם משלמים עליו בפועל?", "האם אתם מוכנים לשלם על הכלי גם אם הוא לא מחליף לגמרי את הטבלאות שלכם?"]
+];
+let FB = {}; try { FB = JSON.parse(localStorage.getItem("demo-feedback") || "{}") || {}; } catch (e) { FB = {}; }
+let FB_DB = null, FB_USER = null, FB_SENT = false;
+const fbStatus = () => FB_SENT ? "התשובות נשלחו. אפשר להמשיך לערוך – השינויים נשלחים אוטומטית." : (IN_CLAUDE ? "התשובות נשמרות בדפדפן. כדי שיגיעו ישירות, צריך להיות מחוברים ל-claude.ai עם הרשאת עריכה. אפשר גם להוריד קובץ ולשלוח." : "התשובות נשמרות במכשיר בלבד. הורידו את הקובץ ושלחו אותו.");
+function saveFB() { try { localStorage.setItem("demo-feedback", JSON.stringify(FB)); } catch (e) {} sendFB(); }
+async function fbConnect() { if (!FB_DB) FB_DB = await claude.use("db"); if (!FB_USER) FB_USER = await claude.use("user"); return !!(FB_DB && FB_USER); }
+async function sendFB() { try { if (!(await fbConnect())) { FB_SENT = false; } else { await FB_DB.doc("feedback/" + (await FB_USER.id())).set({ name: FB.name || "", answers: FB, updated: new Date().toISOString() }); FB_SENT = true; } } catch (e) { FB_SENT = false; } const el = $("fb-status"); if (el) el.textContent = fbStatus(); }
+async function loadFBRemote() { try { if (!(await fbConnect())) return; const s = await FB_DB.doc("feedback/" + (await FB_USER.id())).get(); const d = s && (typeof s.data === "function" ? s.data() : s); if (d && d.answers) { FB = Object.assign({}, d.answers, FB); FB_SENT = true; } } catch (e) {} }
+function feedbackHTML() {
+  let k = 0;
+  const secs = FB_Q.map(sec => `<h4>${esc(sec[0])}</h4>` + sec.slice(1).map(q => { const i = k++; return `<div class="fq"><label for="fb${i}">${i + 1}. ${esc(q)}</label><textarea id="fb${i}" data-fb="${i}">${esc(FB[i] || "")}</textarea></div>`; }).join("")).join("");
+  return `<article class="sheet" dir="rtl" style="max-width:760px">${backBar()}<h2>משוב על הדמו</h2><div class="when">כמה דקות, ועוזר מאוד לבנות את הכלי נכון</div><div class="fq"><label for="fb-name">שם וסוג העסק</label><input class="tinp w" id="fb-name" value="${esc(FB.name || "")}"></div>${secs}<p class="sheetnote" id="fb-status">${fbStatus()}</p><div class="sheetbar"><button class="btn primary" data-a="fbdl">הורדת התשובות</button></div></article>`;
+}
+async function downloadFB() {
+  const lines = []; let k = 0; FB_Q.forEach(sec => sec.slice(1).forEach(q => { lines.push((k + 1) + ". " + q, "   " + (FB[k] || "-"), ""); k++; }));
+  const dl = await claude.use("downloads"); if (!dl) { toast("ההורדה לא זמינה כאן"); return; }
+  try { await dl.save({ filename: "משוב שפים.txt", data: new TextEncoder().encode("שם וסוג העסק: " + (FB.name || "") + "\n\n" + lines.join("\n")).buffer }); } catch (e) { if (!(e && e.code === "declined")) toast("ההורדה לא הצליחה"); }
+}
+
+// ---------- product tree dialog ----------
+function openTree(text, f, diners) { treeDlg = { text: (text || "").trim(), f, diners: diners || S.diners }; paintTree(); }
+function paintTree() {
+  document.getElementById("treedlg")?.remove(); if (!treeDlg) return;
+  const { text, f, diners } = treeDlg; const t = TREE[text]; const sc = diners / 300;
+  let body;
+  if (!text) body = `<p class="tsub">${tx("התא ריק. כתבו מנה בלוח קודם.", "The cell is empty. Write a dish on the board first.", "Ячейка пуста. Сначала впишите блюдо.")}</p>`;
+  else if (!t && text && autoTree(text, f)) { save(); return paintTree(); }
+  if (!t) body = `<p class="tsub">${tx("למנה הזו עוד אין עץ מוצר, ולכן העלות שלה היא הערכה. בונים עץ מוצר פעם אחת, והוא משמש בכל יום שהמנה מופיעה.", "This dish has no product tree yet, so its cost is an estimate. Build the tree once and it is used every day the dish appears.", "У этого блюда ещё нет техкарты, поэтому себестоимость – оценка. Техкарта создаётся один раз и используется каждый день, когда блюдо в меню.")}</p><div><button class="btn primary" data-a="mktree">${tx("יצירת עץ מוצר", "Create product tree", "Создать техкарту")}</button></div>`;
+  else {
+    let tot = 0;
+    const rows = t.map(([i, q, u], ix) => { const it = ITEMS[i]; const c = it ? it.p * q * sc : 0; tot += c; return `<tr><td>${esc(nm(i))}</td><td><input class="tinp" inputmode="decimal" data-tq="${ix}" value="${q}"> ${esc(nm(u))}</td><td class="num">${fmtQ(q * sc)}</td><td class="num">${it ? fmtQ(it.p) + " ₪" : "—"}</td><td class="q">${nis(c)}</td><td><button class="xbtn" data-a="tdel" data-ix="${ix}" aria-label="${esc(L("מחיקה"))}">✕</button></td></tr>`; }).join("");
+    body = table([L("רכיב"), tx("כמות ל-300", "Qty for 300", "Кол-во на 300"), tx("ל-" + diners, "For " + diners, "На " + diners), L("מחיר ליחידה"), L("עלות"), ""], rows + `<tr class="sub"><td colspan="4">${tx("סה\"כ למנה", "Dish total", "Итого за блюдо")}</td><td class="q">${nis(tot)}</td><td></td></tr>`)
+      + `<p class="tsub">${tx("לסועד: ", "Per diner: ", "На гостя: ")}${fmtQ(tot / diners)} ₪ · ${tx("שינוי כאן חל על המנה בכל הימים בלוח.", "Changes here apply to this dish on every day of the board.", "Изменения применяются к блюду во все дни.")}</p>`
+      + `<div class="addrow"><input id="t-add" list="inglist" placeholder="${esc(tx("רכיב מהקטלוג", "Ingredient from the catalog", "Продукт из каталога"))}"><input id="t-q" inputmode="decimal" placeholder="${esc(tx("כמות ל-300", "Qty for 300", "Кол-во на 300"))}" style="flex:0 1 120px"><button class="btn primary" data-a="tadd">+ ${L("הוספה")}</button></div>`;
+  }
+  const dl = `<datalist id="inglist">${Object.keys(ITEMS).map(n => `<option value="${esc(n)}">${lang === "he" ? "" : esc(nm(n))}</option>`).join("")}</datalist>`;
+  const bg = document.createElement("div"); bg.className = "dlgbg"; bg.id = "treedlg";
+  bg.innerHTML = `<div class="dlg" role="dialog" aria-label="${esc(L("עץ מוצר"))}"><h3>${L("עץ מוצר")}${f ? " – " + esc(L(SEC_LAB[f] || "")) : ""}</h3><div>${esc(nm(text))}${TAUTO[text] ? ` <span class="est">${L("חושב אוטומטית")}</span>` : ""}</div>${TAUTO[text] ? `<p class="tsub">${tx("העץ נבנה אוטומטית מהרכיבים שכתובים בשם המנה, עם כמויות טיפוסיות. תקנו כמויות או הוסיפו רכיבים, והסימון יורד.", "Built automatically from the ingredients in the dish name, with typical quantities. Fix quantities or add ingredients and the mark goes away.", "Создано автоматически по продуктам из названия, с типовыми количествами. Исправьте количества или добавьте продукты – пометка исчезнет.")}</p>` : ""}${body}${dl}<div><button class="btn" data-a="tclose">${L("סגירה")}</button></div></div>`;
+  document.body.append(bg);
+}
+
+// ---------- WhatsApp and menu image ----------
+function menuText(x) {
+  const out = [nm(S.name) + " – " + L("ארוחת בוקר"), dateTxt(x), ""];
+  SECTIONS.forEach(([t, rows]) => { const items = rows.filter(([f]) => (x[f] || "").trim()); if (!items.length) return; out.push("*" + L(t) + "*"); items.forEach(([f, l]) => out.push("• " + L(l) + ": " + nm(x[f].trim()))); out.push(""); });
+  return out.join("\n").trim();
+}
+const waLink = text => "https://wa.me/?text=" + encodeURIComponent(text);
+const WAICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 3C7 3 3 6.6 3 11c0 2.3 1.1 4.4 2.9 5.9L5 21l4.3-2.2c.9.2 1.8.3 2.7.3 5 0 9-3.6 9-8s-4-8-9-8zm-3.5 9.2a1.2 1.2 0 110-2.4 1.2 1.2 0 010 2.4zm3.5 0a1.2 1.2 0 110-2.4 1.2 1.2 0 010 2.4zm3.5 0a1.2 1.2 0 110-2.4 1.2 1.2 0 010 2.4z"/></svg>';
+let imgData = null;
+async function menuImage(x) {
+  try { await document.fonts.ready; } catch (e) {}
+  const cs = getComputedStyle(document.documentElement), V = n => cs.getPropertyValue(n).trim() || "#000";
+  const W = 1080, P = 70, rtl = lang === "he", fb = cs.getPropertyValue("--f-body"), fd = cs.getPropertyValue("--f-display");
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  const wrap = (txt, font, max) => { g.font = font; const words = txt.split(" "), lines = []; let cur = ""; words.forEach(w => { const t = cur ? cur + " " + w : w; if (g.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t; }); if (cur) lines.push(cur); return lines; };
+  const blocks = []; SECTIONS.forEach(([t, rows]) => { const items = rows.filter(([f]) => (x[f] || "").trim()); if (!items.length) return; blocks.push({ h: L(t) }); items.forEach(([f, l]) => blocks.push({ l: L(l), lines: wrap(nm(x[f].trim()), "34px " + fb, W - P * 2 - 230) })); });
+  let H = 330; blocks.forEach(b => H += b.h ? 90 : b.lines.length * 46 + 20); H += 80;
+  c.width = W; c.height = H; g.direction = rtl ? "rtl" : "ltr";
+  g.fillStyle = V("--bg"); g.fillRect(0, 0, W, H); g.fillStyle = V("--panel"); g.fillRect(30, 30, W - 60, H - 60);
+  g.fillStyle = V("--herb"); g.fillRect(30, 30, W - 60, 14);
+  g.textAlign = "center"; g.fillStyle = V("--ink"); g.font = "700 64px " + fd; g.fillText(L("ארוחת בוקר"), W / 2, 150);
+  g.font = "36px " + fb; g.fillStyle = V("--muted"); g.fillText(nm(S.name) + " · " + dateTxt(x), W / 2, 210);
+  let y = 300; const xs = rtl ? W - P : P, xv = rtl ? W - P - 230 : P + 230; g.textAlign = rtl ? "right" : "left";
+  blocks.forEach(b => {
+    if (b.h) { y += 30; g.font = "700 40px " + fd; g.fillStyle = V("--herb"); g.fillText(b.h, xs, y); g.fillStyle = V("--line"); g.fillRect(P, y + 18, W - P * 2, 3); y += 60; return; }
+    g.font = "600 28px " + fb; g.fillStyle = V("--muted"); g.fillText(b.l, xs, y);
+    g.font = "34px " + fb; g.fillStyle = V("--ink"); b.lines.forEach((ln, i) => g.fillText(ln, xv, y + i * 46)); y += b.lines.length * 46 + 20;
+  });
+  const url = c.toDataURL("image/png"); const bin = atob(url.split(",")[1]); const arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  imgData = { data: arr.buffer, fname: tx("תפריט ", "Menu ", "Меню ") + short(x.date) + ".png" };
+  document.getElementById("imgdlg")?.remove(); const bg = document.createElement("div"); bg.className = "dlgbg"; bg.id = "imgdlg";
+  bg.innerHTML = `<div class="dlg" role="dialog"><h3>${tx("תמונת תפריט לשיתוף", "Menu image to share", "Картинка меню")}</h3><img class="imgprev" src="${url}" alt="${esc(L("ארוחת בוקר") + " " + short(x.date))}"><div class="sheetbar" style="justify-content:flex-start"><button class="btn primary" data-a="imgsave">${tx("הורדת התמונה", "Download image", "Скачать картинку")}</button>${navigator.canShare ? `<button class="btn wa" data-a="imgshare">${tx("שיתוף", "Share", "Поделиться")}</button>` : ""}<button class="btn" data-a="imgclose">${L("סגירה")}</button></div></div>`;
+  document.body.append(bg);
+}
+
+// ---------- budget ----------
+let budgetOpen = false;
+function budgetHTML(list, mode) {
+  const ms = [...new Set(list.map(x => x.date.slice(0, 7)))];
+  const cards = ms.map(m => {
+    const [y, mm] = m.split("-").map(Number); const B = Number(BUDGET.months[m]) || 0, act = Number(BUDGET.actual[m]) || 0;
+    const md = days.filter(x => x.date.slice(0, 7) === m && !x.tuesday), planned = md.reduce((a, x) => a + dayCost(x), 0);
+    const wk = list.filter(x => x.date.slice(0, 7) === m && !x.tuesday), wkSum = wk.reduce((a, x) => a + dayCost(x), 0);
+    const row = (l, v, cls) => `<div class="brow2${cls ? " " + cls : ""}"><span>${l}</span><b>${v}</b></div>`;
+    let h = `<div class="bcard"><div class="btitle">${MON[lang][mm - 1]} ${y}</div>` + row(tx("תקציב לחודש", "Budget for the month", "Бюджет на месяц"), `<input class="tinp" inputmode="decimal" data-bud="${m}" value="${B || ""}" placeholder="₪" style="width:11ch"> ₪`);
+    if (!B) return h + `<p class="sheetnote" style="text-align:start">${tx("הכניסו תקציב חודשי כדי לראות ניצול.", "Enter a monthly budget to see how much is used.", "Введите месячный бюджет, чтобы увидеть расход.")}</p></div>`;
+    if (mode !== "month") h += row(tx("בתצוגה (" + wk.length + " ימים)", "In view (" + wk.length + " days)", "На экране (" + wk.length + " дн.)"), nis(wkSum)) + row(tx("החלק מהתקציב החודשי", "Share of the monthly budget", "Доля месячного бюджета"), Math.round(wkSum / B * 1000) / 10 + "%");
+    const pct = planned / B * 100;
+    h += row(tx("צפוי לחודש לפי הלוח (" + md.length + " ימים)", "Expected for the month on the board (" + md.length + " days)", "Ожидается за месяц по доске (" + md.length + " дн.)"), nis(planned));
+    h += `<div class="cbar ${pct > 100 ? "over" : pct >= 90 ? "near" : "okb"}" style="height:8px"><span style="width:${Math.min(100, pct)}%"></span></div>`;
+    h += row(tx("ניצול צפוי", "Expected use", "Ожидаемый расход"), Math.round(pct * 10) / 10 + "% · " + (B - planned >= 0 ? tx("נשארו ", "left ", "остаётся ") : tx("חריגה של ", "over by ", "перерасход ")) + nis(Math.abs(B - planned)), pct > 100 ? "bad" : pct >= 90 ? "warn" : "ok");
+    h += row(tx("הוצאה בפועל עד היום", "Actual spend so far", "Фактически потрачено"), `<input class="tinp" inputmode="decimal" data-act="${m}" value="${act || ""}" placeholder="₪" style="width:11ch"> ₪`);
+    if (act) h += row(tx("בפועל מתוך התקציב", "Actual out of the budget", "Факт от бюджета"), Math.round(act / B * 1000) / 10 + "%", act > B ? "bad" : "ok");
+    return h + `</div>`;
+  }).join("");
+  return `<section class="rules budget"><h3>${mode === "month" ? tx("החודש מול התקציב", "The month against the budget", "Месяц против бюджета") : tx("מול התקציב החודשי", "Against the monthly budget", "Против месячного бюджета")}</h3>${cards}<p class="sheetnote" style="text-align:start">${tx("התקציב לא כולל כריכים. העלות הצפויה מחושבת מעצי המוצר של כל הימים בלוח באותו חודש.", "The budget excludes sandwiches. Expected cost comes from the product trees of every day on the board that month.", "Бюджет без сэндвичей. Ожидаемая сумма считается по техкартам всех дней месяца.")}</p></section>`;
+}
+
+// ---------- seasonal produce (Israel, approximate) ----------
+const SEASON = [["עגבנייה", [1,2,3,4,5,6,7,8,9,10,11,12], [4,5,6,7,8]], ["מלפפון", [1,2,3,4,5,6,7,8,9,10,11,12], [4,5,6,7,8,9]], ["פלפל אדום", [1,2,3,4,5,6,7,8,9,10,11,12], [6,7,8,9]], ["חציל", [5,6,7,8,9,10,11], []], ["זוקיני", [3,4,5,6,7,8,9,10,11], []], ["דלעת", [9,10,11,12,1,2], []], ["בטטה", [9,10,11,12,1,2,3], []], ["כרובית", [10,11,12,1,2,3,4], []], ["כרוב סגול", [10,11,12,1,2,3,4], []], ["שומר", [11,12,1,2,3,4], []], ["סלק", [11,12,1,2,3,4,5], []], ["תרד", [11,12,1,2,3,4], []], ["תפוז", [12,1,2,3,4], []], ["תפוח", [8,9,10,11,12,1], []], ["תות", [12,1,2,3,4], []], ["אבוקדו", [10,11,12,1,2,3,4], []]];
+let seasonM = new Date().getMonth() + 1;
+function seasonHTML() {
+  $("weeklabel").textContent = L("ירק עונתי"); $("summary").innerHTML = ""; $("issues").innerHTML = ""; $("prev").disabled = true; $("next").disabled = true;
+  const m = seasonM, prev = m === 1 ? 12 : m - 1, next = m === 12 ? 1 : m + 1;
+  const mDays = days.filter(x => +x.date.slice(5, 7) === m);
+  const cards = SEASON.map(([n, on, peak]) => {
+    const isOn = on.includes(m);
+    const tag = !isOn ? ["off", tx("לא בעונה", "Out of season", "Не сезон")] : (on.length < 12 && !on.includes(prev)) ? ["start", tx("מתחיל העונה", "Season starting", "Начало сезона")] : (on.length < 12 && !on.includes(next)) ? ["end", tx("סוף העונה", "Season ending", "Конец сезона")] : peak.includes(m) ? ["", tx("בשיא", "At its peak", "Пик сезона")] : ["", tx("בעונה", "In season", "Сезон")];
+    const uses = mDays.reduce((a, x) => a + COST_F.filter(f => { const tr = TREE[(x[f] || "").trim()]; return tr && tr.some(l => l[0] === n); }).length, 0);
+    const pr = ITEMS[n] ? fmtQ(ITEMS[n].p) + " ₪ / " + nm(ITEMS[n].u) : "";
+    return { isOn, h: `<div class="scard"><div class="stop"><b>${esc(nm(n))}</b><span class="stag ${tag[0]}">${esc(tag[1])}</span></div><div class="smeta">${pr}${uses ? " · " + tx("בתפריט החודש: ", "On this month's menu: ", "В меню месяца: ") + uses : ""}</div><div class="sbar">${[1,2,3,4,5,6,7,8,9,10,11,12].map(k => `<i class="${on.includes(k) ? "on" : ""}${k === m ? " cur" : ""}" title="${esc(MON[lang][k - 1])}"></i>`).join("")}</div></div>` };
+  }).sort((a, b) => b.isOn - a.isOn).map(z => z.h).join("");
+  return `<section class="season">${backBar()}<div class="smonths">${MON[lang].map((n, i) => `<button data-a="smon" data-m="${i + 1}" aria-pressed="${i + 1 === m}">${esc(n)}</button>`).join("")}</div><div class="sgrid">${cards}</div><p class="sheetnote">${tx("עונות משוערות לגידול בארץ. ירק בעונה בדרך כלל זול וטעים יותר – כדאי לבנות סביבו את הסלטים והספיישלים.", "Approximate local growing seasons. Produce in season is usually cheaper and tastier – build salads and specials around it.", "Примерные местные сезоны. Сезонные овощи обычно дешевле и вкуснее – стройте вокруг них салаты и блюда дня.")}</p></section>`;
+}
+
+// ---------- printing ----------
+function printNow() { window.print(); }
+function printArea(html) { $("print-area").innerHTML = html; document.body.classList.add("pa"); const done = () => { document.body.classList.remove("pa"); window.removeEventListener("afterprint", done); }; window.addEventListener("afterprint", done); setTimeout(() => window.print(), 50); }
+function weekPrint(list) {
+  const rows = [];
+  SECTIONS.forEach(([t, rr]) => { const used = rr.filter(([f]) => list.some(x => (x[f] || "").trim())); if (!used.length) return;
+    rows.push(`<tr class="sec"><td colspan="${list.length + 1}">${esc(L(t))}</td></tr>`);
+    used.forEach(([f, l]) => rows.push(`<tr><th>${esc(L(l))}</th>${list.map(x => `<td>${esc(nm((x[f] || "").trim()))}</td>`).join("")}</tr>`)); });
+  const head = `<tr class="hd"><th></th>${list.map(x => `<td>${esc(dayName(x.dow))}<span>${short(x.date)}</span></td>`).join("")}</tr>`;
+  printArea(`<style>#print-area{font-family:Assistant,Arial,sans-serif;color:#111}#print-area h1{font-family:'Frank Ruhl Libre',serif;font-size:22px;text-align:center;margin:0 0 8px}#print-area table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}#print-area td,#print-area th{border:1px solid #bbb;padding:3px 4px;vertical-align:top;text-align:start}#print-area th{width:70px;background:#f3f3f3;font-size:11px}#print-area tr.hd td{background:#2f6b4f;color:#fff;font-weight:700;text-align:center}#print-area tr.hd td span{display:block;font-weight:400;font-size:11px}#print-area tr.sec td{background:#e3ece6;font-weight:700;font-size:11px}@page{size:A4 landscape;margin:10mm}</style><div dir="${lang === "he" ? "rtl" : "ltr"}"><h1>${esc(nm(S.name))} – ${tx("תפריט שבועי", "Weekly menu", "Меню недели")} ${short(list[0].date)} – ${short(list[list.length - 1].date)}</h1><table>${head}${rows.join("")}</table></div>`);
+}
+function swPrintDialog() {
+  document.getElementById("swdlg")?.remove();
+  const bg = document.createElement("div"); bg.className = "dlgbg"; bg.id = "swdlg";
+  const from = (days[todayIdx()] || days[0]).date;
+  bg.innerHTML = `<div class="dlg" style="max-width:440px" role="dialog"><h3>${tx("הדפסת תפריט כריכים", "Print the sandwich menu", "Печать меню сэндвичей")}</h3>
+    <label style="display:flex;gap:8px;align-items:center">${tx("מתאריך", "From", "С даты")} <input type="date" id="sw-from" value="${from}"></label>
+    <div class="btabs" id="sw-fmt"><button class="btab" data-a="swfmt" data-v="docx" aria-selected="true">Word (${tx("ניתן לעריכה", "editable", "редактируемый")})</button><button class="btab" data-a="swfmt" data-v="print" aria-selected="false">${L("הדפסה")}</button></div>
+    <div class="sheetbar" style="justify-content:flex-start">${[[1, tx("יום", "Day", "День")], [7, tx("שבוע", "Week", "Неделя")], [14, tx("שבועיים", "2 weeks", "2 недели")], [31, tx("חודש", "Month", "Месяц")]].map(([n, l]) => `<button class="btn primary" data-a="swgo" data-n="${n}">${l}</button>`).join("")}</div>
+    <p class="tsub" id="sw-st">${tx("השפה לפי הבחירה למעלה (עב / EN / RU).", "Language follows the choice at the top (HE / EN / RU).", "Язык – по выбору вверху (HE / EN / RU).")}</p><div><button class="btn" data-a="swclose">${L("סגירה")}</button></div></div>`;
+  document.body.append(bg);
+}
+function swPick(from, n) { const all = days.filter(x => x.date >= from && ["swp", "swv", "swc"].some(f => (x[f] || "").trim())); if (n === 1) return all.slice(0, 1); const end = new Date(from + "T12:00:00"); end.setDate(end.getDate() + n); const e = isoOf(end); return all.filter(x => x.date < e); }
+const SWF = () => [["swp", L("חלבון")], ["swv", L("טבעוני")], ["swc", L("גבינה")]];
+async function swDocx(list) {
+  const rtl = lang === "he"; const X = s => esc(s);
+  const pPr = extra => "<w:pPr>" + (rtl ? "<w:bidi/>" : "") + (extra || "") + "</w:pPr>";
+  const run = (t, b, sz, col) => "<w:r><w:rPr>" + (b ? "<w:b/><w:bCs/>" : "") + (col ? `<w:color w:val="${col}"/>` : "") + `<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>` + (rtl ? "<w:rtl/>" : "") + `</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
+  const para = (t, b, sz, col, extra) => "<w:p>" + pPr(extra) + run(t, b, sz, col) + "</w:p>";
+  const byId = Object.fromEntries(list.map(x => [x.date, x])); const wks = [...new Set(list.map(x => weekStart(x.date)))].sort(); const one = list.length === 1;
+  const addD = (iso, n) => { const t = new Date(iso + "T12:00:00"); t.setDate(t.getDate() + n); return isoOf(t); };
+  const cell = c => { const x = byId[c]; const dw = new Date(c + "T12:00:00").getDay(); let h = `<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr>` + para(dayName(dw) + " " + short(c), true, 24, "2F6B4F", `<w:spacing w:after="60"/>`);
+    if (x) SWF().forEach(([f, l]) => { const v = (x[f] || "").trim(); if (v) h += para(l, true, 18, "2F6B4F", `<w:spacing w:before="80" w:after="0"/>`) + para(nm(v), false, 22, null, `<w:spacing w:after="40"/>`); });
+    else h += para("", false, 22); return h + "</w:tc>"; };
+  const rows = wks.map(w => "<w:tr>" + (one ? [list[0].date] : [0, 1, 2, 3, 4].map(n => addD(w, n))).map(cell).join("") + "</w:tr>").join("");
+  const B = ["top", "left", "bottom", "right", "insideH", "insideV"].map(s => `<w:${s} w:val="single" w:sz="4" w:color="999999"/>`).join("");
+  const title = tx("תפריט כריכים", "Sandwich menu", "Меню сэндвичей") + "  " + short(list[0].date) + (one ? "" : " – " + short(list[list.length - 1].date));
+  const body = para(title, true, 36, null, `<w:jc w:val="center"/><w:spacing w:after="200"/>`) + `<w:tbl><w:tblPr>${rtl ? "<w:bidiVisual/>" : ""}<w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${B}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr>${rows}</w:tbl>`;
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="567" w:right="567" w:bottom="567" w:left="567" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const z = new JSZip();
+  z.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
+  z.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+  z.file("word/document.xml", doc);
+  return { data: await z.generateAsync({ type: "arraybuffer" }), title };
+}
+function swPrintHTML(list) {
+  const byId = Object.fromEntries(list.map(x => [x.date, x])); const wks = [...new Set(list.map(x => weekStart(x.date)))].sort(); const one = list.length === 1;
+  const addD = (iso, n) => { const t = new Date(iso + "T12:00:00"); t.setDate(t.getDate() + n); return isoOf(t); };
+  const cell = c => { const x = byId[c]; const dw = new Date(c + "T12:00:00").getDay(); return `<td class="${x ? "" : "off"}"><div class="dh">${esc(dayName(dw))} ${short(c)}</div>${x ? SWF().map(([f, l]) => (x[f] || "").trim() ? `<div class="sw"><i>${esc(l)}</i>${esc(nm(x[f].trim()))}</div>` : "").join("") : ""}</td>`; };
+  return `<style>#print-area{font-family:Assistant,Arial,sans-serif;color:#111}#print-area h1{font-family:'Frank Ruhl Libre',serif;font-size:22px;text-align:center;margin:0 0 8px}#print-area table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}#print-area td{border:1px solid #9aa;padding:0;vertical-align:top}#print-area td.off{background:#f6f6f6}#print-area .dh{background:#2f6b4f;color:#fff;padding:3px 6px;font-weight:700}#print-area .sw{padding:4px 6px;border-top:1px solid #e2e2e2}#print-area .sw i{display:block;font-style:normal;font-weight:700;font-size:.8em;color:#2f6b4f}@page{size:A4 landscape;margin:10mm}</style><div dir="${lang === "he" ? "rtl" : "ltr"}"><h1>${tx("תפריט כריכים", "Sandwich menu", "Меню сэндвичей")} ${short(list[0].date)}${one ? "" : " – " + short(list[list.length - 1].date)}</h1><table>${wks.map(w => "<tr>" + (one ? [list[0].date] : [0, 1, 2, 3, 4].map(n => addD(w, n))).map(cell).join("") + "</tr>").join("")}</table></div>`;
+}
+
+// ---------- documents (photos / PDFs) ----------
+async function uploadDocs(files) {
+  const id = printDay; const as = await claude.use("assets");
+  if (!as) { toast(IN_CLAUDE ? tx("העלאת קבצים זמינה לעורכי הלוח בלבד", "File upload is for board editors only", "Загрузка файлов только для редакторов") : tx("העלאת תעודות תיפתח אחרי החיבור למסד הנתונים", "Document upload opens once the database is connected", "Загрузка документов появится после подключения базы данных")); return; }
+  DOCS[id] = DOCS[id] || [];
+  for (const f of files) { try { const r = await as.upload(f); DOCS[id].push({ id: r.id, name: f.name, type: r.contentType || f.type, sup: "" }); } catch (e) { toast(tx("העלאת ", "Upload of ", "Не удалось загрузить ") + f.name + tx(" נכשלה", " failed", "")); } }
+  save(); render();
+}
+
+// ---------- events ----------
+document.addEventListener("click", async e => {
+  const vb = e.target.closest("#views button"); if (vb) { const v = vb.dataset.v; if (v === "day") { if (view === "week") { const w = weeks()[weekIdx]; const t = todayIdx(); dayIdx = days[t] && weekStart(days[t].date) === w ? t : days.findIndex(x => weekStart(x.date) === w && !x.tuesday); } else dayIdx = todayIdx(); } if (v === "week" && view === "day" && days[dayIdx]) weekIdx = Math.max(0, weeks().indexOf(weekStart(days[dayIdx].date))); setView(v); return; }
+  const lb = e.target.closest("#langsw button"); if (lb) { lang = lb.dataset.l; saveUI(); render(); paintTree(); return; }
+  if (e.target.closest("#skinbtn")) { e.stopPropagation(); toggleSkin(); return; }
+  const so = e.target.closest(".skinopt"); if (so) { skin = so.dataset.s; saveUI(); document.getElementById("skinpop")?.remove(); render(); return; }
+  if (!e.target.closest("#skinpop")) document.getElementById("skinpop")?.remove();
+  if (e.target.id === "prev" || e.target.id === "next") { const d = e.target.id === "next" ? 1 : -1; if (view === "month" || (view === "wreport" && wrMode === "month")) monthIdx += d; else if (view === "day") dayIdx += d; else weekIdx += d; editing = null; render(); return; }
+  if (e.target.classList.contains("dlgbg")) { e.target.remove(); if (e.target.id === "treedlg") { treeDlg = null; render(); } return; }
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const a = b.dataset.a, id = b.dataset.id;
+  if (a === "edit") { editing = { id, f: b.dataset.f }; render(); return; }
+  if (a === "cancel") { editing = null; render(); return; }
+  if (a === "sug") { const ta = $("edit-ta"); if (ta) { ta.value = b.dataset.v; ta.focus(); } return; }
+  if (a === "save") { const ta = $("edit-ta"); const x = days.find(y => y.id === editing.id); if (x && ta) { const v = ta.value.trim(); x[editing.f] = v; const auto = COST_F.includes(editing.f) && !TREE[v] && autoTree(v, editing.f); save(); toast(auto ? tx("נשמר · העלות חושבה אוטומטית מהרכיבים שבשם המנה – כדאי לבדוק בעץ המוצר", "Saved · cost calculated from the ingredients in the dish name – check the product tree", "Сохранено · себестоимость рассчитана по продуктам из названия – проверьте техкарту") : tx("נשמר", "Saved", "Сохранено")); } editing = null; render(); return; }
+  if (a === "tree") { const x = days.find(y => y.id === id); openTree(x[b.dataset.f], b.dataset.f, x.diners); return; }
+  if (a === "btree") { openTree(b.dataset.t, null, S.diners); return; }
+  if (a === "sheet") { openSheet(id, b.dataset.k); return; }
+  if (a === "back") { backToBoard(); return; }
+  if (a === "print") { printNow(); return; }
+  if (a === "rules") { rulesOpen = !rulesOpen; render(); return; }
+  if (a === "budget") { budgetOpen = !budgetOpen; render(); return; }
+  if (a === "omode") { orderMode = b.dataset.m; render(); return; }
+  if (a === "smon") { seasonM = +b.dataset.m; render(); return; }
+  if (a === "img") { menuImage(days.find(y => y.id === id)); return; }
+  if (a === "imgclose") { $("imgdlg").remove(); return; }
+  if (a === "imgsave") { const dl = await claude.use("downloads"); if (!dl) { toast(tx("ההורדה לא זמינה כאן", "Download is not available here", "Скачивание недоступно")); return; } try { await dl.save({ filename: imgData.fname, data: imgData.data }); } catch (err) { if (!(err && err.code === "declined")) toast(tx("ההורדה לא הצליחה", "Download failed", "Не удалось скачать")); } return; }
+  if (a === "imgshare") { try { const f = new File([imgData.data], imgData.fname, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else toast(tx("השיתוף לא נתמך כאן – הורידו את התמונה", "Sharing is not supported here – download the image", "Здесь нельзя поделиться – скачайте картинку")); } catch (err) {} return; }
+  if (a === "applyq") { const tr = TREE[b.dataset.t]; if (tr && tr[+b.dataset.ix]) { tr[+b.dataset.ix][1] = +b.dataset.q; delete TAUTO[b.dataset.t]; save(); toast(tx("הכמות עודכנה במנה בכל הימים", "Quantity updated for the dish on every day", "Количество обновлено во все дни")); render(); } return; }
+  if (a === "flag") { if (b.dataset.k === "cost") openSheet(id, "cost"); else { const x = days.find(y => y.id === id); const m = x.date.slice(0, 7); const reps = DUP_F.map(f => (x[f] || "").trim()).filter(t => t && days.some(y => y.id !== x.id && y.date.slice(0, 7) === m && DUP_F.some(g => (y[g] || "").trim() === t))); toast(tx("חוזר בחודש: ", "Repeats this month: ", "Повторяется в месяце: ") + reps.map(nm).join(" · ")); } return; }
+  if (a === "openweek") { const x = days.find(y => y.id === id); weekIdx = Math.max(0, weeks().indexOf(weekStart(x.date))); setView("week"); return; }
+  if (a === "weekprint") { const ws = weeks(); weekPrint(days.filter(x => weekStart(x.date) === ws[weekIdx])); return; }
+  if (a === "swprint") { swPrintDialog(); return; }
+  if (a === "swclose") { $("swdlg").remove(); return; }
+  if (a === "swfmt") { b.parentNode.querySelectorAll(".btab").forEach(y => y.setAttribute("aria-selected", String(y === b))); return; }
+  if (a === "swgo") { const list = swPick($("sw-from").value, +b.dataset.n); const st = $("sw-st"); if (!list.length) { st.textContent = tx("אין כריכים בטווח הזה.", "No sandwiches in this range.", "В этом диапазоне нет сэндвичей."); return; }
+    const fmt = document.querySelector("#sw-fmt [aria-selected=true]").dataset.v;
+    if (fmt === "print") { $("swdlg").remove(); printArea(swPrintHTML(list)); return; }
+    if (!window.JSZip) { st.textContent = tx("רכיב ה-Word לא נטען – צריך אינטרנט", "The Word component did not load – go online", "Компонент Word не загрузился – нужен интернет"); return; }
+    st.textContent = tx("מכין קובץ Word…", "Preparing the Word file…", "Готовлю файл Word…");
+    try { const { data, title } = await swDocx(list); const dl = await claude.use("downloads"); if (!dl) { st.textContent = tx("ההורדה לא זמינה כאן", "Download is not available here", "Скачивание недоступно"); return; } await dl.save({ filename: title.replace(/[\\/:*?"<>|]/g, "-") + ".docx", data }); st.textContent = "✓"; }
+    catch (err) { st.textContent = err && err.code === "declined" ? tx("ההורדה בוטלה", "Download cancelled", "Скачивание отменено") : tx("ההורדה נכשלה", "Download failed", "Не удалось скачать"); } return; }
+  if (a === "bcat") { bankCat = b.dataset.c; bankQ = ""; render(); return; }
+  if (a === "bankadd") { const v = ($("bank-add").value || "").trim(); if (!v) return; if (bankOf(bankCat).includes(v)) { toast(tx("המנה כבר בבנק", "Already in the bank", "Уже в банке")); return; } (BANKX[bankCat] = BANKX[bankCat] || []).push(v); save(); render(); toast(tx("נוסף לבנק", "Added to the bank", "Добавлено в банк")); return; }
+  if (a === "catadd") { const n = ($("cat-n").value || "").trim(); const p = parseFloat(($("cat-p").value || "").replace(",", ".")); if (!n) return; ITEMS[n] = { n, u: $("cat-u").value, p: isFinite(p) ? p : 0, c: $("cat-c").value, x: true }; save(); render(); toast(n + tx(" נוסף לקטלוג", " added to the catalog", " добавлен в каталог")); return; }
+  if (a === "wrmode") { wrMode = b.dataset.m; render(); return; }
+  if (a === "reset") { if (!confirm(tx("לאפס את כל השינויים?", "Reset all changes?", "Сбросить все изменения?"))) return; try { localStorage.removeItem(KEY); } catch (err) {} location.reload(); return; }
+  if (a === "fbdl") { downloadFB(); return; }
+  if (a === "deldoc") { const list = DOCS[printDay] || []; const it = list[+b.dataset.ix]; if (!it || !confirm(tx("למחוק את הקובץ?", "Delete this file?", "Удалить файл?"))) return; claude.use("assets").then(as => as && as.delete(it.id)).catch(() => {}); list.splice(+b.dataset.ix, 1); save(); render(); return; }
+  if (a === "tclose") { $("treedlg").remove(); treeDlg = null; render(); return; }
+  if (a === "mktree") { TREE[treeDlg.text] = []; save(); paintTree(); return; }
+  if (a === "tdel") { TREE[treeDlg.text].splice(+b.dataset.ix, 1); delete TAUTO[treeDlg.text]; save(); paintTree(); return; }
+  if (a === "tadd") { const n = ($("t-add").value || "").trim(); const q = parseFloat(($("t-q").value || "").replace(",", ".")); if (!ITEMS[n]) { toast(tx("בחרו רכיב מהקטלוג", "Pick an ingredient from the catalog", "Выберите продукт из каталога")); return; } if (!(q > 0)) { toast(tx("כתבו כמות ל-300 סועדים", "Enter a quantity for 300 diners", "Введите количество на 300 гостей")); return; } TREE[treeDlg.text].push([n, q, ITEMS[n].u]); delete TAUTO[treeDlg.text]; save(); paintTree(); return; }
+});
+document.addEventListener("keydown", e => {
+  if (e.target.id === "edit-ta") { if (e.key === "Escape") { editing = null; render(); } if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) document.querySelector('[data-a="save"]').click(); return; }
+  if (e.key === "Escape") { const d = [...document.querySelectorAll(".dlgbg")].pop(); if (d) { d.remove(); if (d.id === "treedlg") { treeDlg = null; render(); } return; } if (printDay || !BOARDV.includes(view)) backToBoard(); }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "bankq") { bankQ = e.target.value; render(); const n = $("bankq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+  if (e.target.id === "catq") { catQ = e.target.value; render(); const n = $("catq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.diners) { const v = parseInt(el.value, 10); const x = days.find(y => y.id === el.dataset.diners); if (x && v >= 10 && v <= 5000) { x.diners = v; save(); } render(); return; }
+  if (el.dataset.bud) { const v = parseFloat(el.value.replace(/[,₪\s]/g, "")); if (isFinite(v) && v >= 0) { BUDGET.months[el.dataset.bud] = v; save(); } render(); return; }
+  if (el.dataset.act) { const v = parseFloat(el.value.replace(/[,₪\s]/g, "")); if (isFinite(v) && v >= 0) { BUDGET.actual[el.dataset.act] = v; save(); } render(); return; }
+  if (el.dataset.isup) { if (ITEMS[el.dataset.isup]) { ITEMS[el.dataset.isup].s = el.value; save(); toast(tx("הספק עודכן", "Supplier updated", "Поставщик обновлён")); } return; }
+  if (el.dataset.price) { const v = parseFloat(el.value.replace(",", ".")); if (isFinite(v) && v >= 0) { ITEMS[el.dataset.price].p = v; save(); toast(tx("המחיר עודכן בכל הלוח", "Price updated across the board", "Цена обновлена везде")); } return; }
+  if (el.dataset.tq != null) { const v = parseFloat(el.value.replace(",", ".")); if (v > 0) { TREE[treeDlg.text][+el.dataset.tq][1] = v; delete TAUTO[treeDlg.text]; save(); } paintTree(); return; }
+  if (el.dataset.w) { const id = el.dataset.w, f = el.dataset.wf; WASTE[id] = WASTE[id] || {}; WASTE[id][f] = WASTE[id][f] || {}; const v = parseFloat(el.value); WASTE[id][f][el.dataset.wk] = isFinite(v) && v >= 0 ? v : undefined; save(); render(); return; }
+  if (el.id === "docfile") { if (el.files && el.files.length) uploadDocs(el.files); return; }
+  if (el.dataset.docsup != null) { const it = (DOCS[printDay] || [])[+el.dataset.docsup]; if (it) { it.sup = el.value; save(); } return; }
+  if (el.dataset.fb != null) { FB[+el.dataset.fb] = el.value; saveFB(); return; }
+  if (el.id === "fb-name") { FB.name = el.value; saveFB(); return; }
+  if (el.id === "s-name") { S.name = el.value.trim() || S.name; save(); chrome(); return; }
+  if (el.id === "s-diners") { const v = parseInt(el.value, 10); if (v >= 10 && v <= 5000) { const old = S.diners; S.diners = v; days.forEach(x => { if (!x.diners || x.diners === old) x.diners = v; }); save(); } render(); return; }
+  if (el.id === "s-cap") { const v = parseFloat(el.value); if (v >= 0) { S.cap = v; save(); } render(); return; }
+});
+function toggleSkin() {
+  const old = document.getElementById("skinpop"); if (old) { old.remove(); return; }
+  const p = document.createElement("div"); p.id = "skinpop"; p.className = "skinpop"; p.setAttribute("role", "dialog");
+  p.innerHTML = SKINS.map(([k, he, en, ru, d, sw]) => `<button class="skinopt" data-s="${k}" aria-pressed="${skin === k}"><span class="skinsw">${sw.map(c => `<i style="background:${c}"></i>`).join("")}</span><b>${esc(tx(he, en, ru))}</b><small>${esc(lang === "he" ? d : "")}</small></button>`).join("");
+  $("skinbtn").after(p);
+}
+
+render();
+loadFBRemote();
+if (!IN_CLAUDE && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
