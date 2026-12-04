@@ -290,6 +290,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <div class="views" role="group" id="views"></div>
       <div class="langsw" id="langsw" role="group" aria-label="שפה"><button data-l="he">עב</button><button data-l="en">EN</button><button data-l="ru">RU</button></div>
       <button class="skinbtn" id="skinbtn" aria-haspopup="dialog"></button>
+      <button class="skinbtn" id="acct" hidden></button><span class="cost" id="syncst"></span>
       <div class="nav">
         <button id="next"></button>
         <div class="weeklabel" id="weeklabel">—</div>
@@ -416,7 +417,7 @@ const CAT = `#ירקות ופירות
 סוכר|קג|6
 תבלינים מעורבים|קג|60
 שום|קג|22`;
-const ITEMS = {}; { let c = ""; CAT.split("\n").forEach(l => { l = l.trim(); if (!l) return; if (l[0] === "#") { c = l.slice(1); return; } const [n, u, p] = l.split("|"); ITEMS[n] = { n, u, p: +p, c }; }); }
+const ITEMS = {}; function resetItems() { Object.keys(ITEMS).forEach(k => delete ITEMS[k]); let c = ""; CAT.split("\n").forEach(l => { l = l.trim(); if (!l) return; if (l[0] === "#") { c = l.slice(1); return; } const [n, u, p] = l.split("|"); ITEMS[n] = { n, u, p: +p, c }; }); } resetItems();
 
 // ---------- dish bank (fictional) ----------
 const CRUD = "מלפפון, שרי, גזר";
@@ -619,20 +620,22 @@ function buildDays() {
 let days = buildDays(), TREE = JSON.parse(JSON.stringify(TREE0)), BANKX = {}, WASTE = {}, DOCS = {}, TAUTO = {}, BUDGET = { months: {}, actual: {} };
 const SUPDEF = { "ירקות ופירות": "ספק ירקות הגליל", "עלים ועשבי תיבול": "ספק ירקות הגליל", "מוצרי חלב": "מוצרי חלב הנגב", "ביצים": "מוצרי חלב הנגב", "מאפים ובצקים": "מאפיית הכרמל" };
 const supOf = i => (ITEMS[i] && ITEMS[i].s) || SUPDEF[(ITEMS[i] || {}).c] || "ספק כללי";
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ days, tree: TREE, bankx: BANKX, waste: WASTE, docs: DOCS, tauto: TAUTO, budget: BUDGET, sups: Object.fromEntries(Object.values(ITEMS).filter(i => i.s).map(i => [i.n, i.s])), items: Object.values(ITEMS).filter(i => i.x), prices: Object.fromEntries(Object.values(ITEMS).map(i => [i.n, i.p])), s: S })); } catch (e) {}
+function snapshot() { return { days, tree: TREE, bankx: BANKX, waste: WASTE, docs: DOCS, tauto: TAUTO, budget: BUDGET, sups: Object.fromEntries(Object.values(ITEMS).filter(i => i.s).map(i => [i.n, i.s])), items: Object.values(ITEMS).filter(i => i.x), prices: Object.fromEntries(Object.values(ITEMS).map(i => [i.n, i.p])), s: S }; }
+function applySnap(s) {
+  if (!s) return;
+  if (Array.isArray(s.days) && s.days.length) days = s.days;
+  if (s.tree) TREE = s.tree; if (s.bankx) BANKX = s.bankx; if (s.waste) WASTE = s.waste; if (s.docs) DOCS = s.docs; if (s.tauto) TAUTO = s.tauto; if (s.budget) BUDGET = Object.assign({ months: {}, actual: {} }, s.budget);
+  if (Array.isArray(s.items)) s.items.forEach(i => { if (i && i.n && !ITEMS[i.n]) ITEMS[i.n] = i; });
+  if (s.sups) Object.entries(s.sups).forEach(([n, v]) => { if (ITEMS[n]) ITEMS[n].s = v; });
+  if (s.prices) Object.entries(s.prices).forEach(([n, p]) => { if (ITEMS[n]) ITEMS[n].p = p; });
+  if (s.s) Object.assign(S, s.s);
 }
-(function load() {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (!s) return;
-    if (Array.isArray(s.days) && s.days.length) days = s.days;
-    if (s.tree) TREE = s.tree; if (s.bankx) BANKX = s.bankx; if (s.waste) WASTE = s.waste; if (s.docs) DOCS = s.docs; if (s.tauto) TAUTO = s.tauto; if (s.budget) BUDGET = Object.assign({ months: {}, actual: {} }, s.budget);
-    if (Array.isArray(s.items)) s.items.forEach(i => { if (i && i.n && !ITEMS[i.n]) ITEMS[i.n] = i; });
-    if (s.sups) Object.entries(s.sups).forEach(([n, v]) => { if (ITEMS[n]) ITEMS[n].s = v; });
-    if (s.prices) Object.entries(s.prices).forEach(([n, p]) => { if (ITEMS[n]) ITEMS[n].p = p; });
-    if (s.s) Object.assign(S, s.s);
-  } catch (e) {}
-})();
+const S0 = JSON.parse(JSON.stringify(S));
+function resetState() { days = buildDays(); TREE = JSON.parse(JSON.stringify(TREE0)); BANKX = {}; WASTE = {}; DOCS = {}; TAUTO = {}; BUDGET = { months: {}, actual: {} }; resetItems(); Object.assign(S, JSON.parse(JSON.stringify(S0))); }
+const curKey = () => (typeof CLOUD !== "undefined" && CLOUD.kid) ? KEY + ":" + CLOUD.kid : KEY;
+function localCache() { try { localStorage.setItem(curKey(), JSON.stringify(snapshot())); } catch (e) {} }
+function save() { localCache(); if (typeof CLOUD !== "undefined" && CLOUD.kid) cloudSchedule(); }
+try { applySnap(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) {}
 const bankOf = c => [...(BANK0[c] || []), ...(BANKX[c] || [])];
 
 // ---------- automatic product tree: ingredients named in the dish, typical quantities for 300 ----------
@@ -682,6 +685,12 @@ function analyze() {
   return { flags, dupCells };
 }
 
+function addWeek() {
+  const ws = weeks(), src = days.filter(x => weekStart(x.date) === ws[Math.max(0, ws.length - 4)]), last = ws[ws.length - 1];
+  const [y, m, d] = last.split("-").map(Number);
+  src.forEach(x => { const t = new Date(y, m - 1, d + 7 + x.dow); const iso = isoOf(t); const n = JSON.parse(JSON.stringify(x)); n.id = iso; n.date = iso; days.push(n); });
+}
+
 // ---------- navigation state ----------
 let view = "week", weekIdx = 0, dayIdx = -1, monthIdx = 0, editing = null, printDay = null, printKind = "menu", rulesOpen = false;
 let bankCat = "hot", bankQ = "", catQ = "", treeDlg = null, wrMode = "week", orderMode = "cat";
@@ -708,6 +717,7 @@ function chrome() {
   $("next").textContent = (lang === "he" ? "‹ " : "") + L("הבא") + (lang === "he" ? "" : " ›");
   $("prev").textContent = (lang === "he" ? "" : "‹ ") + L("הקודם") + (lang === "he" ? " ›" : "");
   document.querySelectorAll("#langsw button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === lang)));
+  paintAcct();
   $("legend").textContent = tx("בדיקות אוטומטיות: ספיישל שחוזר באותו חודש (מסגרת כתומה), טונה יותר מפעם בשבוע, ועלות יום מעל התקרה. העלות לפי עץ המוצר של כל מנה ל-" + S.diners + " סועדים; מנה בלי עץ מוצר מחושבת לפי הערכה.", "Automatic checks: a special repeated in the same month (orange outline), tuna more than once a week, and a day's cost over the cap. Costs come from each dish's product tree for " + S.diners + " diners; a dish without a tree uses an estimate.", "Автопроверки: блюдо дня повторяется в месяце (оранжевая рамка), тунец чаще раза в неделю и себестоимость дня выше лимита. Себестоимость считается по техкарте каждого блюда на " + S.diners + " гостей; без техкарты – по оценке.");
 }
 
@@ -731,8 +741,8 @@ function render() {
   const list = isDay ? [days[dayIdx]] : days.filter(x => weekStart(x.date) === ws[weekIdx]);
   monthIdx = Math.max(0, months().indexOf(list[0].date.slice(0, 7)));
   board.className = "board" + (isDay ? " single" : "");
-  if (isDay) { $("prev").disabled = dayIdx === 0; $("next").disabled = dayIdx === days.length - 1; $("weeklabel").textContent = dayName(list[0].dow) + " " + short(list[0].date); }
-  else { $("prev").disabled = weekIdx === 0; $("next").disabled = weekIdx === ws.length - 1; $("weeklabel").textContent = L("שבוע") + " " + short(list[0].date) + " – " + short(list[list.length - 1].date); }
+  if (isDay) { $("prev").disabled = dayIdx === 0; $("next").disabled = false; $("weeklabel").textContent = dayName(list[0].dow) + " " + short(list[0].date); }
+  else { $("prev").disabled = weekIdx === 0; $("next").disabled = false; $("weeklabel").textContent = L("שבוע") + " " + short(list[0].date) + " – " + short(list[list.length - 1].date); }
   // summary
   const svc = list.filter(x => !x.tuesday), total = svc.reduce((a, x) => a + dayCost(x), 0), nIss = list.reduce((a, x) => a + flags[x.id].length, 0);
   const sum = $("summary");
@@ -876,7 +886,8 @@ function sheetHTML() {
   }
   if (printKind === "docs") {
     const list = DOCS[x.id] || [];
-    const cards = list.map((d, ix) => `<div class="doccard"><a href="/_blob/${esc(d.id)}" target="_blank" rel="noopener">${/^image\//.test(d.type) ? `<img src="/_blob/${esc(d.id)}" alt="${esc(d.name)}">` : `<div class="docpdf">PDF</div>`}</a><span class="tsub">${esc(d.name)}</span><select data-docsup="${ix}">${["", ...SUPS].map(s => `<option value="${esc(s)}"${s === (d.sup || "") ? " selected" : ""}>${s ? esc(nm(s)) : tx("ספק?", "Supplier?", "Поставщик?")}</option>`).join("")}</select><button class="btn del" data-a="deldoc" data-ix="${ix}">🗑 ${L("מחיקה")}</button></div>`).join("");
+    ensureSigned(list);
+    const cards = list.map((d, ix) => `<div class="doccard"><a href="${esc(docUrl(d))}" target="_blank" rel="noopener">${/^image\//.test(d.type) ? (docUrl(d) ? `<img src="${esc(docUrl(d))}" alt="${esc(d.name)}">` : `<div class="docpdf">…</div>`) : `<div class="docpdf">PDF</div>`}</a><span class="tsub">${esc(d.name)}</span><select data-docsup="${ix}">${["", ...SUPS].map(s => `<option value="${esc(s)}"${s === (d.sup || "") ? " selected" : ""}>${s ? esc(nm(s)) : tx("ספק?", "Supplier?", "Поставщик?")}</option>`).join("")}</select><button class="btn del" data-a="deldoc" data-ix="${ix}">🗑 ${L("מחיקה")}</button></div>`).join("");
     return `<article class="sheet">${backBar()}<h2>${L("תעודות")}</h2>${when}<label class="docdrop">📷 ${tx("צילום או בחירת תעודת משלוח / חשבונית", "Take a photo or choose a delivery note / invoice", "Сфотографируйте или выберите накладную / счёт")}<input type="file" id="docfile" accept="image/*,application/pdf" multiple></label>${list.length ? `<div class="docgrid">${cards}</div>` : `<p class="sheetnote">${tx("עוד לא הועלו תעודות ליום הזה.", "No documents for this day yet.", "За этот день документов ещё нет.")}</p>`}</article>`;
   }
   return "";
@@ -943,15 +954,15 @@ const FB_Q = [
 ];
 let FB = {}; try { FB = JSON.parse(localStorage.getItem("demo-feedback") || "{}") || {}; } catch (e) { FB = {}; }
 let FB_DB = null, FB_USER = null, FB_SENT = false;
-const fbStatus = () => FB_SENT ? "התשובות נשלחו. אפשר להמשיך לערוך – השינויים נשלחים אוטומטית." : (IN_CLAUDE ? "התשובות נשמרות בדפדפן. כדי שיגיעו ישירות, צריך להיות מחוברים ל-claude.ai עם הרשאת עריכה. אפשר גם להוריד קובץ ולשלוח." : "התשובות נשמרות במכשיר בלבד. הורידו את הקובץ ושלחו אותו.");
+const fbStatus = () => (!IN_CLAUDE && CLOUD.sb) ? (FB_SENT ? "התשובות נשלחו – תודה! אפשר לשלוח שוב אחרי שינויים." : "כשמסיימים, לוחצים על שליחת התשובות והן מגיעות ישירות.") : FB_SENT ? "התשובות נשלחו. אפשר להמשיך לערוך – השינויים נשלחים אוטומטית." : (IN_CLAUDE ? "התשובות נשמרות בדפדפן. כדי שיגיעו ישירות, צריך להיות מחוברים ל-claude.ai עם הרשאת עריכה. אפשר גם להוריד קובץ ולשלוח." : "התשובות נשמרות במכשיר בלבד. הורידו את הקובץ ושלחו אותו.");
 function saveFB() { try { localStorage.setItem("demo-feedback", JSON.stringify(FB)); } catch (e) {} sendFB(); }
 async function fbConnect() { if (!FB_DB) FB_DB = await claude.use("db"); if (!FB_USER) FB_USER = await claude.use("user"); return !!(FB_DB && FB_USER); }
-async function sendFB() { try { if (!(await fbConnect())) { FB_SENT = false; } else { await FB_DB.doc("feedback/" + (await FB_USER.id())).set({ name: FB.name || "", answers: FB, updated: new Date().toISOString() }); FB_SENT = true; } } catch (e) { FB_SENT = false; } const el = $("fb-status"); if (el) el.textContent = fbStatus(); }
+async function sendFB() { if (!IN_CLAUDE) return; try { if (!(await fbConnect())) { FB_SENT = false; } else { await FB_DB.doc("feedback/" + (await FB_USER.id())).set({ name: FB.name || "", answers: FB, updated: new Date().toISOString() }); FB_SENT = true; } } catch (e) { FB_SENT = false; } const el = $("fb-status"); if (el) el.textContent = fbStatus(); }
 async function loadFBRemote() { try { if (!(await fbConnect())) return; const s = await FB_DB.doc("feedback/" + (await FB_USER.id())).get(); const d = s && (typeof s.data === "function" ? s.data() : s); if (d && d.answers) { FB = Object.assign({}, d.answers, FB); FB_SENT = true; } } catch (e) {} }
 function feedbackHTML() {
   let k = 0;
   const secs = FB_Q.map(sec => `<h4>${esc(sec[0])}</h4>` + sec.slice(1).map(q => { const i = k++; return `<div class="fq"><label for="fb${i}">${i + 1}. ${esc(q)}</label><textarea id="fb${i}" data-fb="${i}">${esc(FB[i] || "")}</textarea></div>`; }).join("")).join("");
-  return `<article class="sheet" dir="rtl" style="max-width:760px">${backBar()}<h2>משוב על הדמו</h2><div class="when">כמה דקות, ועוזר מאוד לבנות את הכלי נכון</div><div class="fq"><label for="fb-name">שם וסוג העסק</label><input class="tinp w" id="fb-name" value="${esc(FB.name || "")}"></div>${secs}<p class="sheetnote" id="fb-status">${fbStatus()}</p><div class="sheetbar"><button class="btn primary" data-a="fbdl">הורדת התשובות</button></div></article>`;
+  return `<article class="sheet" dir="rtl" style="max-width:760px">${backBar()}<h2>משוב על הדמו</h2><div class="when">כמה דקות, ועוזר מאוד לבנות את הכלי נכון</div><div class="fq"><label for="fb-name">שם וסוג העסק</label><input class="tinp w" id="fb-name" value="${esc(FB.name || "")}"></div>${secs}<p class="sheetnote" id="fb-status">${fbStatus()}</p><div class="sheetbar">${!IN_CLAUDE && CLOUD.sb ? `<button class="btn primary" data-a="fbsend">שליחת התשובות</button>` : ""}<button class="btn${!IN_CLAUDE && CLOUD.sb ? "" : " primary"}" data-a="fbdl">הורדת התשובות</button></div></article>`;
 }
 async function downloadFB() {
   const lines = []; let k = 0; FB_Q.forEach(sec => sec.slice(1).forEach(q => { lines.push((k + 1) + ". " + q, "   " + (FB[k] || "-"), ""); k++; }));
@@ -1110,21 +1121,162 @@ function swPrintHTML(list) {
 
 // ---------- documents (photos / PDFs) ----------
 async function uploadDocs(files) {
-  const id = printDay; const as = await claude.use("assets");
+  const id = printDay;
+  if (CLOUD.kid) {
+    if (!canEdit()) { toast(tx("צפייה בלבד – אין הרשאה להעלות", "View only – no permission to upload", "Только просмотр – загрузка недоступна")); return; }
+    DOCS[id] = DOCS[id] || []; toast(tx("מעלה…", "Uploading…", "Загрузка…"));
+    for (const f of files) { const ext = (f.name.split(".").pop() || "bin").replace(/[^a-z0-9]/gi, "").slice(0, 5); const path = CLOUD.kid + "/" + id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+      const { error } = await CLOUD.sb.storage.from("docs").upload(path, f, { contentType: f.type || undefined });
+      if (error) toast(tx("העלאת ", "Upload of ", "Не удалось загрузить ") + f.name + tx(" נכשלה", " failed", "")); else DOCS[id].push({ path, name: f.name, type: f.type, sup: "" }); }
+    save(); render(); return;
+  }
+  const as = await claude.use("assets");
   if (!as) { toast(IN_CLAUDE ? tx("העלאת קבצים זמינה לעורכי הלוח בלבד", "File upload is for board editors only", "Загрузка файлов только для редакторов") : tx("העלאת תעודות תיפתח אחרי החיבור למסד הנתונים", "Document upload opens once the database is connected", "Загрузка документов появится после подключения базы данных")); return; }
   DOCS[id] = DOCS[id] || [];
   for (const f of files) { try { const r = await as.upload(f); DOCS[id].push({ id: r.id, name: f.name, type: r.contentType || f.type, sup: "" }); } catch (e) { toast(tx("העלאת ", "Upload of ", "Не удалось загрузить ") + f.name + tx(" נכשלה", " failed", "")); } }
   save(); render();
 }
 
+// ---------- cloud (Supabase): login, kitchens, shared data – only in the installed app ----------
+const SB_URL = "https://pvpttfxznxxymuxqpzim.supabase.co", SB_KEY = "sb_publishable_DNlgq0iO7sOisBFhJtF3JQ_JQvVPozm";
+const CLOUD = { sb: null, user: null, kid: null, kname: "", role: "", kitchens: [], sent: {}, timer: null, ch: null, sync: "", busy: false };
+const SNAP_KEYS = ["days", "tree", "bankx", "waste", "docs", "tauto", "budget", "sups", "items", "prices", "s"];
+const SIGNED = {};
+const canEdit = () => !CLOUD.kid || CLOUD.role === "owner" || CLOUD.role === "editor";
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); }); }
+async function cloudInit() {
+  if (IN_CLAUDE) return;
+  try { if (!window.supabase) await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"); } catch (e) { CLOUD.sync = "offline"; chrome(); return; }
+  CLOUD.sb = window.supabase.createClient(SB_URL, SB_KEY);
+  let session = null; try { session = (await CLOUD.sb.auth.getSession()).data.session; } catch (e) {}
+  CLOUD.user = session ? session.user : null;
+  CLOUD.sb.auth.onAuthStateChange((ev, s) => { const u = s ? s.user : null; const was = CLOUD.user && CLOUD.user.id; CLOUD.user = u; if (u && u.id !== was) afterLogin(); });
+  if (CLOUD.user) await afterLogin(); else chrome();
+}
+async function loadKitchens() {
+  const { data } = await CLOUD.sb.from("members").select("role, kitchens(id, name)").eq("user_id", CLOUD.user.id);
+  CLOUD.kitchens = (data || []).filter(r => r.kitchens).map(r => ({ id: r.kitchens.id, name: r.kitchens.name, role: r.role }));
+}
+async function afterLogin() {
+  await loadKitchens();
+  let want = null; try { want = localStorage.getItem("cloud-kid"); } catch (e) {}
+  const k = CLOUD.kitchens.find(z => z.id === want) || CLOUD.kitchens[0];
+  document.getElementById("acctdlg")?.remove();
+  if (k) await openKitchen(k); else { chrome(); openAcct(); }
+}
+function cloudLeave() { if (CLOUD.ch) { CLOUD.sb.removeChannel(CLOUD.ch); CLOUD.ch = null; } clearTimeout(CLOUD.timer); CLOUD.kid = null; }
+async function openKitchen(k, fromScreen) {
+  cloudLeave(); CLOUD.kid = k.id; CLOUD.kname = k.name; CLOUD.role = k.role; CLOUD.sync = "saving"; chrome();
+  try { localStorage.setItem("cloud-kid", k.id); } catch (e) {}
+  const { data, error } = await CLOUD.sb.from("kitchen_data").select("key, value").eq("kitchen_id", k.id);
+  if (error) { CLOUD.sync = "err"; chrome(); toast(tx("לא הצלחתי לטעון את המטבח – בדקו חיבור", "Could not load the kitchen – check the connection", "Не удалось загрузить кухню – проверьте связь")); return; }
+  if (!data.length) { if (!fromScreen) resetState(); S.name = k.name; CLOUD.sent = {}; await pushNow(); }
+  else { resetState(); const snap = {}; data.forEach(r => snap[r.key] = r.value); applySnap(snap); CLOUD.sent = Object.fromEntries(data.map(r => [r.key, JSON.stringify(r.value)])); CLOUD.sync = "ok"; }
+  localCache();
+  CLOUD.ch = CLOUD.sb.channel("k-" + k.id).on("postgres_changes", { event: "*", schema: "public", table: "kitchen_data", filter: "kitchen_id=eq." + k.id }, p => {
+    const r = p.new; if (!r || !r.key) return; const j = JSON.stringify(r.value); if (CLOUD.sent[r.key] === j) return;
+    CLOUD.sent[r.key] = j; applySnap({ [r.key]: r.value }); localCache(); if (!editing && !document.querySelector(".dlgbg")) render();
+  }).subscribe();
+  editing = null; printDay = null; { const t = days[todayIdx()]; if (t) weekIdx = Math.max(0, weeks().indexOf(weekStart(t.date))); dayIdx = -1; } render();
+}
+function cloudSchedule() { if (!CLOUD.kid || !canEdit()) return; CLOUD.sync = "saving"; paintAcct(); clearTimeout(CLOUD.timer); CLOUD.timer = setTimeout(pushNow, 700); }
+async function pushNow() {
+  if (!CLOUD.kid || !canEdit()) return;
+  const snap = snapshot(), rows = [];
+  SNAP_KEYS.forEach(k => { const j = JSON.stringify(snap[k]); if (CLOUD.sent[k] !== j) rows.push({ kitchen_id: CLOUD.kid, key: k, value: snap[k] }); });
+  if (!rows.length) { CLOUD.sync = "ok"; paintAcct(); return; }
+  const { error } = await CLOUD.sb.from("kitchen_data").upsert(rows);
+  if (error) { CLOUD.sync = navigator.onLine ? "err" : "offline"; paintAcct(); return; }
+  rows.forEach(r => CLOUD.sent[r.key] = JSON.stringify(r.value)); CLOUD.sync = "ok"; paintAcct();
+}
+window.addEventListener("online", () => { if (CLOUD.kid) pushNow(); });
+function syncTxt() { return { ok: tx("✓ נשמר בענן", "✓ Saved to the cloud", "✓ Сохранено в облаке"), saving: tx("שומר…", "Saving…", "Сохраняю…"), err: tx("⚠ לא נשמר בענן", "⚠ Not saved to the cloud", "⚠ Не сохранено"), offline: tx("⚠ אין חיבור – נשמר במכשיר", "⚠ Offline – saved on this device", "⚠ Нет связи – сохранено на устройстве") }[CLOUD.sync] || ""; }
+function paintAcct() {
+  const b = $("acct"); if (!b) return; if (IN_CLAUDE || !CLOUD.sb) { b.hidden = true; return; }
+  b.hidden = false; b.textContent = "☁ " + (CLOUD.user ? (CLOUD.kid ? CLOUD.kname : tx("בחירת מטבח", "Choose a kitchen", "Выбор кухни")) : tx("כניסה", "Sign in", "Войти"));
+  const st = $("syncst"); if (st) st.textContent = CLOUD.kid ? syncTxt() + (CLOUD.role === "viewer" ? " · " + tx("צפייה בלבד", "view only", "только просмотр") : "") : "";
+}
+function openAcct(msg) {
+  if (!CLOUD.sb) { toast(tx("אין חיבור לשרת כרגע", "No connection to the server right now", "Сейчас нет связи с сервером")); return; }
+  document.getElementById("acctdlg")?.remove();
+  const bg = document.createElement("div"); bg.className = "dlgbg"; bg.id = "acctdlg"; let h;
+  if (!CLOUD.user) {
+    h = `<h3>${tx("כניסה לחשבון", "Sign in", "Вход")}</h3><p class="tsub">${tx("עם חשבון, הלוח נשמר בענן ומשותף לכל הצוות, בכל מכשיר. בלי חשבון – מצב דמו שנשמר רק במכשיר הזה.", "With an account the board is saved in the cloud and shared with the whole team on any device. Without one it is a demo saved on this device only.", "С учётной записью доска хранится в облаке и доступна всей команде. Без неё – демо только на этом устройстве.")}</p>
+      <div class="fq"><label for="ac-email">${tx("אימייל", "Email", "Эл. почта")}</label><input class="tinp w" id="ac-email" type="email" autocomplete="email" dir="ltr"></div>
+      <div class="fq"><label for="ac-pass">${tx("סיסמה (לפחות 6 תווים)", "Password (at least 6 characters)", "Пароль (не менее 6 символов)")}</label><input class="tinp w" id="ac-pass" type="password" autocomplete="current-password" dir="ltr"></div>
+      <div class="sheetbar" style="justify-content:flex-start"><button class="btn primary" data-a="login">${tx("כניסה", "Sign in", "Войти")}</button><button class="btn" data-a="signup">${tx("הרשמה – חשבון חדש", "Create an account", "Регистрация")}</button></div>`;
+  } else {
+    const ks = CLOUD.kitchens.map(k => `<div class="brow"><span>${k.id === CLOUD.kid ? "● " : ""}${esc(k.name)} <span class="mini">${esc({ owner: tx("בעלים", "owner", "владелец"), editor: tx("עורך", "editor", "редактор"), viewer: tx("צפייה", "viewer", "просмотр") }[k.role] || k.role)}</span></span>${k.id === CLOUD.kid ? "" : `<button class="btn" data-a="kopen" data-k="${k.id}">${tx("מעבר", "Open", "Открыть")}</button>`}</div>`).join("");
+    h = `<h3>${tx("המטבחים שלי", "My kitchens", "Мои кухни")}</h3><p class="tsub" dir="ltr">${esc(CLOUD.user.email || "")}</p>
+      ${ks ? `<div class="blist">${ks}</div>` : `<p class="tsub">${tx("עוד אין לך מטבח. צרו מטבח חדש, או הצטרפו עם קוד שקיבלתם מבעל המטבח.", "You have no kitchen yet. Create one, or join with a code from the kitchen's owner.", "У вас ещё нет кухни. Создайте новую или войдите по коду владельца.")}</p>`}
+      <h4 style="margin:6px 0 0">${tx("מטבח או סניף חדש", "New kitchen or branch", "Новая кухня или филиал")}</h4>
+      <div class="addrow"><input id="ac-kname" placeholder="${esc(tx("שם, למשל: מעדניית הגליל – סניף צפון", "Name, e.g. Galilee Deli – North", "Название, например: Деликатесы – Север"))}"><button class="btn primary" data-a="kcreate">${tx("יצירה", "Create", "Создать")}</button></div>
+      <label class="tsub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ac-copy" checked> ${tx("להתחיל עם מה שמופיע עכשיו על המסך. בלי הסימון – מתחילים מנתוני הדוגמה. בכל מקרה אפשר לערוך הכול אחר כך.", "Start from what is on screen now. Unticked – start from the sample data. Either way everything can be edited later.", "Начать с того, что на экране. Без галочки – с примерных данных. В любом случае всё можно изменить.")}</label>
+      <h4 style="margin:6px 0 0">${tx("הצטרפות עם קוד", "Join with a code", "Войти по коду")}</h4>
+      <div class="addrow"><input id="ac-code" dir="ltr" placeholder="ABC123" style="text-transform:uppercase"><button class="btn" data-a="kjoin">${tx("הצטרפות", "Join", "Войти")}</button></div>
+      ${CLOUD.role === "owner" ? `<h4 style="margin:6px 0 0">${tx("הזמנת עובד ל", "Invite someone to ", "Пригласить в ")}${esc(CLOUD.kname)}</h4><div class="sheetbar" style="justify-content:flex-start"><button class="btn" data-a="kinvite" data-r="editor">${tx("קוד לעורך", "Code for an editor", "Код для редактора")}</button><button class="btn" data-a="kinvite" data-r="viewer">${tx("קוד לצפייה בלבד", "View-only code", "Код только для просмотра")}</button></div><div id="ac-inv"></div>` : ""}
+      <div class="sheetbar" style="justify-content:flex-start"><button class="btn del" data-a="logout">${tx("יציאה מהחשבון", "Sign out", "Выйти")}</button></div>`;
+  }
+  bg.innerHTML = `<div class="dlg" role="dialog" style="max-width:520px">${h}<p class="tsub" id="ac-msg">${esc(msg || "")}</p><div><button class="btn" data-a="acctclose">${L("סגירה")}</button></div></div>`;
+  document.body.append(bg);
+}
+const acMsg = t => { const m = $("ac-msg"); if (m) m.textContent = t; };
+async function acctAction(a, b) {
+  const sb = CLOUD.sb;
+  if (a === "login" || a === "signup") {
+    const email = ($("ac-email").value || "").trim(), password = $("ac-pass").value || "";
+    if (!email || password.length < 6) { acMsg(tx("כתבו אימייל וסיסמה של 6 תווים לפחות", "Enter an email and a password of at least 6 characters", "Введите почту и пароль не короче 6 символов")); return; }
+    acMsg(tx("רגע…", "One moment…", "Минуту…"));
+    const r = a === "login" ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+    if (r.error) { acMsg(/invalid login/i.test(r.error.message) ? tx("האימייל או הסיסמה לא נכונים", "Wrong email or password", "Неверная почта или пароль") : /confirm/i.test(r.error.message) ? tx("צריך לאשר את האימייל – בדקו את תיבת הדואר", "Confirm your email first – check your inbox", "Сначала подтвердите почту") : r.error.message); return; }
+    if (a === "signup" && !r.data.session) { acMsg(tx("נשלח אליכם מייל לאישור. לחצו על הקישור שבו, ואז היכנסו כאן.", "We sent you a confirmation email. Click its link, then sign in here.", "Мы отправили письмо для подтверждения. Перейдите по ссылке и войдите.")); return; }
+    return;
+  }
+  if (a === "logout") { await sb.auth.signOut(); try { localStorage.removeItem("cloud-kid"); } catch (e) {} location.reload(); return; }
+  if (a === "kopen") { const k = CLOUD.kitchens.find(z => z.id === b.dataset.k); if (k) { $("acctdlg").remove(); await openKitchen(k); } return; }
+  if (a === "kcreate") {
+    const name = ($("ac-kname").value || "").trim(); if (!name) { acMsg(tx("כתבו שם למטבח", "Enter a name for the kitchen", "Введите название кухни")); return; }
+    const copy = $("ac-copy").checked; acMsg(tx("יוצר…", "Creating…", "Создаю…"));
+    const { data, error } = await sb.from("kitchens").insert({ name }).select("id, name").single();
+    if (error) { acMsg(tx("היצירה נכשלה: ", "Could not create: ", "Не удалось создать: ") + error.message); return; }
+    await loadKitchens(); $("acctdlg").remove();
+    await openKitchen({ id: data.id, name: data.name, role: "owner" }, copy); toast(tx("המטבח נוצר ונשמר בענן", "Kitchen created and saved to the cloud", "Кухня создана и сохранена")); return;
+  }
+  if (a === "kjoin") {
+    const code = ($("ac-code").value || "").trim(); if (!code) return;
+    const { data, error } = await sb.rpc("join_kitchen", { invite_code: code });
+    if (error) { acMsg(/invalid code/i.test(error.message) ? tx("הקוד לא נמצא", "Code not found", "Код не найден") : error.message); return; }
+    await loadKitchens(); const k = CLOUD.kitchens.find(z => z.id === data); $("acctdlg").remove(); if (k) await openKitchen(k); return;
+  }
+  if (a === "kinvite") {
+    const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let code = ""; const rnd = crypto.getRandomValues(new Uint8Array(6)); rnd.forEach(n => code += abc[n % abc.length]);
+    const { error } = await sb.from("invites").insert({ code, kitchen_id: CLOUD.kid, role: b.dataset.r });
+    if (error) { acMsg(error.message); return; }
+    const link = location.origin + location.pathname;
+    const msgTxt = tx("הוזמנת ללוח המטבח של ", "You're invited to the kitchen board of ", "Приглашение на доску кухни ") + CLOUD.kname + ":\n" + link + "\n" + tx("נכנסים, נרשמים, ובוחרים 'הצטרפות עם קוד': ", "Open it, sign up, and choose 'Join with a code': ", "Откройте, зарегистрируйтесь и выберите «Войти по коду»: ") + code;
+    $("ac-inv").innerHTML = `<p class="tsub">${tx("הקוד: ", "Code: ", "Код: ")}<b dir="ltr" style="font-size:20px;letter-spacing:.1em">${code}</b></p><a class="btn wa" href="${waLink(msgTxt)}" target="_blank" rel="noopener">${WAICON}&nbsp;${tx("שליחה בוואטסאפ", "Send on WhatsApp", "Отправить в WhatsApp")}</a>`;
+    return;
+  }
+}
+// signed links for private files (delivery notes / invoices)
+const docUrl = d => d.path ? (SIGNED[d.path] || "") : "/_blob/" + d.id;
+async function ensureSigned(list) {
+  if (!CLOUD.sb) return; const need = list.filter(d => d.path && !SIGNED[d.path]).map(d => d.path); if (!need.length) return;
+  const { data } = await CLOUD.sb.storage.from("docs").createSignedUrls(need, 3600);
+  let any = false; (data || []).forEach(r => { if (r.signedUrl) { SIGNED[r.path] = r.signedUrl; any = true; } });
+  if (any && printKind === "docs" && printDay) render();
+}
+
 // ---------- events ----------
 document.addEventListener("click", async e => {
   const vb = e.target.closest("#views button"); if (vb) { const v = vb.dataset.v; if (v === "day") { if (view === "week") { const w = weeks()[weekIdx]; const t = todayIdx(); dayIdx = days[t] && weekStart(days[t].date) === w ? t : days.findIndex(x => weekStart(x.date) === w && !x.tuesday); } else dayIdx = todayIdx(); } if (v === "week" && view === "day" && days[dayIdx]) weekIdx = Math.max(0, weeks().indexOf(weekStart(days[dayIdx].date))); setView(v); return; }
   const lb = e.target.closest("#langsw button"); if (lb) { lang = lb.dataset.l; saveUI(); render(); paintTree(); return; }
+  if (e.target.closest("#acct")) { openAcct(); return; }
   if (e.target.closest("#skinbtn")) { e.stopPropagation(); toggleSkin(); return; }
   const so = e.target.closest(".skinopt"); if (so) { skin = so.dataset.s; saveUI(); document.getElementById("skinpop")?.remove(); render(); return; }
   if (!e.target.closest("#skinpop")) document.getElementById("skinpop")?.remove();
-  if (e.target.id === "prev" || e.target.id === "next") { const d = e.target.id === "next" ? 1 : -1; if (view === "month" || (view === "wreport" && wrMode === "month")) monthIdx += d; else if (view === "day") dayIdx += d; else weekIdx += d; editing = null; render(); return; }
+  if (e.target.id === "prev" || e.target.id === "next") { const d = e.target.id === "next" ? 1 : -1;
+    if (d === 1 && ((view === "week" && weekIdx >= weeks().length - 1) || (view === "day" && dayIdx >= days.length - 1))) { if (!canEdit()) return; addWeek(); if (view === "week") weekIdx = weeks().length - 1; else dayIdx++; editing = null; save(); render(); toast(tx("נוסף שבוע חדש – התפריט הועתק מלפני 4 שבועות. ערכו לפי הצורך.", "A new week was added, copied from 4 weeks back. Edit as needed.", "Добавлена новая неделя – копия меню 4 недели назад. Измените при необходимости.")); return; } if (view === "month" || (view === "wreport" && wrMode === "month")) monthIdx += d; else if (view === "day") dayIdx += d; else weekIdx += d; editing = null; render(); return; }
   if (e.target.classList.contains("dlgbg")) { e.target.remove(); if (e.target.id === "treedlg") { treeDlg = null; render(); } return; }
   const b = e.target.closest("[data-a]"); if (!b) return;
   const a = b.dataset.a, id = b.dataset.id;
@@ -1137,6 +1289,8 @@ document.addEventListener("click", async e => {
   if (a === "sheet") { openSheet(id, b.dataset.k); return; }
   if (a === "back") { backToBoard(); return; }
   if (a === "print") { printNow(); return; }
+  if (["login", "signup", "logout", "kopen", "kcreate", "kjoin", "kinvite"].includes(a)) { acctAction(a, b); return; }
+  if (a === "acctclose") { $("acctdlg").remove(); return; }
   if (a === "rules") { rulesOpen = !rulesOpen; render(); return; }
   if (a === "budget") { budgetOpen = !budgetOpen; render(); return; }
   if (a === "omode") { orderMode = b.dataset.m; render(); return; }
@@ -1165,7 +1319,8 @@ document.addEventListener("click", async e => {
   if (a === "wrmode") { wrMode = b.dataset.m; render(); return; }
   if (a === "reset") { if (!confirm(tx("לאפס את כל השינויים?", "Reset all changes?", "Сбросить все изменения?"))) return; try { localStorage.removeItem(KEY); } catch (err) {} location.reload(); return; }
   if (a === "fbdl") { downloadFB(); return; }
-  if (a === "deldoc") { const list = DOCS[printDay] || []; const it = list[+b.dataset.ix]; if (!it || !confirm(tx("למחוק את הקובץ?", "Delete this file?", "Удалить файл?"))) return; claude.use("assets").then(as => as && as.delete(it.id)).catch(() => {}); list.splice(+b.dataset.ix, 1); save(); render(); return; }
+  if (a === "fbsend") { const { error } = await CLOUD.sb.from("feedback").insert({ name: FB.name || "", answers: FB, kitchen_id: CLOUD.kid || null }); if (error) toast("השליחה נכשלה – נסו שוב"); else { FB_SENT = true; toast("התשובות נשלחו – תודה!"); render(); } return; }
+  if (a === "deldoc") { const list = DOCS[printDay] || []; const it = list[+b.dataset.ix]; if (!it || !confirm(tx("למחוק את הקובץ?", "Delete this file?", "Удалить файл?"))) return; if (it.path) { if (CLOUD.sb) CLOUD.sb.storage.from("docs").remove([it.path]); } else claude.use("assets").then(as => as && as.delete(it.id)).catch(() => {}); list.splice(+b.dataset.ix, 1); save(); render(); return; }
   if (a === "tclose") { $("treedlg").remove(); treeDlg = null; render(); return; }
   if (a === "mktree") { TREE[treeDlg.text] = []; save(); paintTree(); return; }
   if (a === "tdel") { TREE[treeDlg.text].splice(+b.dataset.ix, 1); delete TAUTO[treeDlg.text]; save(); paintTree(); return; }
@@ -1205,6 +1360,7 @@ function toggleSkin() {
 
 render();
 loadFBRemote();
+cloudInit();
 if (!IN_CLAUDE && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 </body>
